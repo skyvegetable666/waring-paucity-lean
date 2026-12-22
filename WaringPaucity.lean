@@ -7,3 +7,4 @@ import WaringPaucity.DiagonalCount
 import WaringPaucity.ScalingLemma
 import WaringPaucity.OAIBridge
 import WaringPaucity.Main
+import WaringPaucity.Erdos323_325

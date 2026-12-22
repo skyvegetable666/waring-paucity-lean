@@ -41,6 +41,11 @@ jobs:
           #print axioms WaringPaucity.strong_bombieri_lang_over_Q
           #print axioms WaringPaucity.weak_bombieri_lang_over_Q
           #print axioms WaringPaucity.waring_paucity_from_oai
+          #print axioms WaringPaucity.cauchy_schwarz_distinct_sums
+          #print axioms WaringPaucity.erdos_323_subcritical
+          #print axioms WaringPaucity.erdos_325_ge_four
+          #print axioms WaringPaucity.erdos_325_weaker
+          #print axioms WaringPaucity.erdos_323_critical
           EOF
           OUT=$(lake env lean /tmp/check_axioms.lean)
           echo "$OUT"

@@ -112,10 +112,19 @@ theorem weak_bombieri_lang_over_Q (oai : OAIVojtaVerified)
       exact ⟨hE_closed, hE_ne⟩
     · intro a t ha _ _ ih
       have heq : U_pts (insert a t) = U_pts t ∪ Set.range a := by
-        dsimp only [U_pts]
         ext z
-        simp only [Set.mem_union, Set.mem_iUnion, Set.mem_insert_iff, Set.mem_range]
-        tauto
+        dsimp only [U_pts]
+        simp only [Set.mem_union, Set.mem_iUnion₂, Set.mem_insert_iff]
+        constructor
+        · rintro (hE | ⟨x, hx, hzx⟩)
+          · exact Or.inl (Or.inl hE)
+          · rcases hx with rfl | hxt
+            · exact Or.inr hzx
+            · exact Or.inl (Or.inr ⟨x, hxt, hzx⟩)
+        · rintro ((hE | ⟨x, hxt, hzx⟩) | hza)
+          · exact Or.inl hE
+          · exact Or.inr ⟨x, Or.inr hxt, hzx⟩
+          · exact Or.inr ⟨a, Or.inl rfl, hza⟩
       rw [heq]
       have ha_props := hpts a ha.1
       exact ⟨ih.1.union ha_props.1,

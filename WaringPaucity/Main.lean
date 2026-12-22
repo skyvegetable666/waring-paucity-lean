@@ -63,9 +63,10 @@ theorem waring_paucity_asymptotic {s k : ℕ} (hs : 2 ≤ s) (_hsk : s < k)
     rw [← Real.rpow_natCast (B : ℝ) (s - 1)]
     exact Real.rpow_le_rpow_of_exponent_le hB1 (by linarith)
   have hE_nonneg : (0 : ℝ) ≤ (E s k B : ℝ) := Nat.cast_nonneg _
+  have hC_diag : 0 ≤ C_diag := by dsimp [C_diag]; positivity
   calc |(I s k B : ℝ) - (Nat.factorial s : ℝ) * (B : ℝ) ^ s|
       = |(((diagSolutions s k B).card : ℝ) - (Nat.factorial s : ℝ) * (B : ℝ) ^ s) +
-          (E s k B : ℝ)| := by rw [hdecomp]; ring_nf
+          (E s k B : ℝ)| := by congr 1; rw [hdecomp]; ring
     _ ≤ |((diagSolutions s k B).card : ℝ) - (Nat.factorial s : ℝ) * (B : ℝ) ^ s| +
           |(E s k B : ℝ)| := abs_add_le _ _
     _ = |((diagSolutions s k B).card : ℝ) - (Nat.factorial s : ℝ) * (B : ℝ) ^ s| +
@@ -73,8 +74,8 @@ theorem waring_paucity_asymptotic {s k : ℕ} (hs : 2 ≤ s) (_hsk : s < k)
     _ ≤ C_diag * (B : ℝ) ^ (s - 1) + C₁ * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) :=
           add_le_add hdiag hE_B
     _ ≤ C_diag * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) +
-          C₁ * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) := by
-          gcongr
+          C₁ * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) :=
+          add_le_add_right (mul_le_mul_of_nonneg_left hrpow hC_diag) _
     _ = (C_diag + C₁) * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) := by ring
 
 end WaringPaucity

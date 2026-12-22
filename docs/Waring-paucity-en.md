@@ -233,14 +233,14 @@ directly (see Section 6 of [`paper.pdf`](../paper.pdf) for the complete self-con
 
 ## References
 
-1. L. B. Pierce, *On discrete fractional integral operators and mean values of Weyl sums*, Bull. Lond. Math. Soc. **43** (2011), 597–612, §5.1, eqs. (5.3)–(5.4).
-2. S. Chow and R. Dietmann, [*Birch's theorem in fewer variables*](https://hexagonmath.org/2612.01280v3), Hexagon 2612.01280v3 (Dec 21, 2026), p. 2, §1.5 Theorem 1.6, Appendices A–B.
+1. L. B. Pierce, *On discrete fractional integral operators and mean values of Weyl sums*, Bull. Lond. Math. Soc. **43** (2011), no. 3, 597–612 ([arXiv:1005.4052](https://arxiv.org/abs/1005.4052)), §5.1, eqs. (5.3)–(5.4).
+2. S. Chow and R. Dietmann, [*Birch's theorem in fewer variables*](https://hexagonmath.org/2612.01280v3), Hexagon preprint `hexagon:2612.01280v3` (December 2026; v3 revised Dec 21, 2026), p. 2, §1.5 Theorem 1.6, Appendices A–B.
 3. OpenAI, [*Vojta's conjecture and strong Bombieri–Lang*](https://github.com/openai/math/tree/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026) (Dec 11, 2026), Theorem A, Theorem C(i).
-4. M. Davidson and T. D. Wooley, [*Bombieri–Lang and the main conjecture for systems of diagonal equations*](https://hexagonmath.org/pdf/2612.01303v1), Hexagon 2612.01303v1, Theorem 1.2 and p. 3.
-5. M. Davidson and T. D. Wooley, [*Bombieri–Lang, Hypothesis K\* and Waring's problem*](https://hexagonmath.org/pdf/2612.01182v2), Hexagon 2612.01182v2, §2, Proposition 2.1, Lemmas 2.2–2.3.
-6. M. Davidson and T. D. Wooley, [*Fujita invariants of subvarieties of hypersurfaces*](https://hexagonmath.org/pdf/2612.02186v2), Hexagon 2612.02186v2, Lemma 2.1, Proposition 3.1, Lemmas 4.1–4.2, Remark 4.3.
-7. D. Abramovich, [*A high fibered power of a family of varieties of general type dominates a variety of general type*](https://arxiv.org/pdf/alg-geom/9604024), Invent. Math. **128** (1997), 481–494, Theorem 0.1.
-8. D. Abramovich, [*Lang maps and Harris's conjecture*](https://arxiv.org/pdf/alg-geom/9512015), arXiv:alg-geom/9512015, Theorem 1.1.
-9. A. K. Sengupta, [*Manin's conjecture and the Fujita invariant of finite covers*](https://arxiv.org/pdf/1712.07780), arXiv:1712.07780, Proposition 2.7.
-10. A. V. Sutherland, [*Formal verification record for Vojta's conjecture and strong Bombieri–Lang*](https://math.mit.edu/~drew/vojta/).
-11. H. Zhou, [*Companion Lean 4 + Mathlib formalization for the Waring paucity proof scheme*](https://github.com/skyvegetable666/waring-paucity-lean) (2026).
+4. M. Davidson and T. D. Wooley, [*Bombieri–Lang and the main conjecture for systems of diagonal equations*](https://hexagonmath.org/2612.01303v1), Hexagon preprint `hexagon:2612.01303v1` (Dec 12, 2026), Theorem 1.2 and p. 3.
+5. M. Davidson and T. D. Wooley, [*Bombieri–Lang, Hypothesis $K^*$, and Waring's problem*](https://hexagonmath.org/2612.01182v2), Hexagon preprint `hexagon:2612.01182v2` (Dec 11, 2026), §2, Proposition 2.1, Lemmas 2.2–2.3.
+6. M. Davidson and T. D. Wooley, [*Fujita invariants of subvarieties of hypersurfaces*](https://hexagonmath.org/2612.02186v2), Hexagon preprint `hexagon:2612.02186v2` (Dec 15, 2026), Lemma 2.1, Proposition 3.1, Lemmas 4.1–4.2, Remark 4.3.
+7. D. Abramovich, [*A high fibered power of a family of varieties of general type dominates a variety of general type*](https://arxiv.org/abs/alg-geom/9604024), Invent. Math. **128** (1997), no. 3, 481–494 (`arXiv:alg-geom/9604024`), Theorem 0.1.
+8. D. Abramovich, [*Lang maps and Harris's conjecture — a note in search for content*](https://arxiv.org/abs/alg-geom/9512015), preprint (1995), `arXiv:alg-geom/9512015`, Theorem 1.1.
+9. A. K. Sengupta, [*Manin's conjecture and the Fujita invariant of finite covers*](https://arxiv.org/abs/1712.07780), Algebra Number Theory **15** (2021), no. 8, 2071–2087 (`arXiv:1712.07780`, Proposition 2.7 in arXiv version).
+10. A. V. Sutherland, [*Vojta's conjecture and strong Bombieri–Lang: verification status*](https://math.mit.edu/~drew/vojta/) (Dec 15, 2026).
+11. H. Zhou, [*Companion Lean 4 + Mathlib formalization for the Waring paucity conjecture*](https://github.com/skyvegetable666/waring-paucity-lean) (2026).

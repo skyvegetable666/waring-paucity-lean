@@ -98,25 +98,28 @@ theorem weak_bombieri_lang_over_Q (oai : OAIVojtaVerified)
   obtain ⟨hE_closed, hE_ne, hfin⟩ := strong_bombieri_lang_over_Q oai X π hproj hpair
   let F_pts : Set (sp ℚ ⟶ X) :=
     {x : sp ℚ ⟶ X | x ≫ π = 𝟙 (sp ℚ) ∧ Set.range x ⊆ (OAI.NumberTheory.Vojta.E π ∅)ᶜ}
-  have hZ_props : IsClosed (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ∧
-      (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ≠ Set.univ := by
+  let U_pts (t : Set (sp ℚ ⟶ X)) : Set X :=
+    OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ (x : sp ℚ ⟶ X) (_ : x ∈ t), Set.range x
+  have hZ_props : IsClosed (U_pts F_pts) ∧ U_pts F_pts ≠ Set.univ := by
     refine Set.Finite.induction_on_subset
-      (motive := fun t _ =>
-        IsClosed (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∧
-        (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ≠ Set.univ)
+      (motive := fun (t : Set (sp ℚ ⟶ X)) _ => IsClosed (U_pts t) ∧ U_pts t ≠ Set.univ)
       F_pts hfin ?_ ?_
-    · simp only [Set.mem_empty_iff_false, Set.iUnion_of_empty, Set.iUnion_empty, Set.union_empty]
+    · have hemp : U_pts ∅ = OAI.NumberTheory.Vojta.E π ∅ := by
+        dsimp only [U_pts]
+        ext z
+        simp
+      rw [hemp]
       exact ⟨hE_closed, hE_ne⟩
     · intro a t ha _ _ ih
-      have heq : (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ insert a t, Set.range x) =
-          (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∪ Set.range a := by
+      have heq : U_pts (insert a t) = U_pts t ∪ Set.range a := by
+        dsimp only [U_pts]
         ext z
         simp [or_left_comm, or_assoc]
       rw [heq]
       have ha_props := hpts a ha.1
       exact ⟨ih.1.union ha_props.1,
         union_ne_univ_of_irreducible ih.1 ha_props.1 ih.2 ha_props.2⟩
-  refine ⟨OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x, hZ_props.1, hZ_props.2, ?_⟩
+  refine ⟨U_pts F_pts, hZ_props.1, hZ_props.2, ?_⟩
   intro x hx
   let p₀ : sp ℚ := IsLocalRing.closedPoint ℚ
   by_cases hmem : x p₀ ∈ OAI.NumberTheory.Vojta.E π ∅
@@ -131,6 +134,6 @@ theorem weak_bombieri_lang_over_Q (oai : OAIVojtaVerified)
       exact hmem
     have hxF : x ∈ F_pts := ⟨hx, hgood⟩
     intro z hz
-    exact Or.inr (Set.mem_biUnion hxF hz)
+    exact Or.inr (Set.mem_iUnion₂.mpr ⟨x, hxF, hz⟩)
 
 end WaringPaucity

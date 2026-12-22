@@ -427,13 +427,14 @@ $$
 
 ## 参考文献与核对位置
 
-1. L. B. Pierce，[On discrete fractional integral operators and mean values of Weyl sums](https://sites.math.duke.edu/~pierce/papers/Pierce_Ops_Weyl_BLMS.pdf#page=12)，§5.1，式 (5.3)–(5.4)。
-2. S. Chow、R. Dietmann，[Birch's theorem in fewer variables](https://hexagonmath.org/2612.01280v3)，Hexagon 2612.01280v3，[全文](https://hexagonmath.org/pdf/2612.01280v3)，第 2 页、§1.5 定理 1.6、附录 A 和 B。采用 2026 年 12 月 21 日修订稿。
-3. OpenAI，[Vojta’s conjecture and strong Bombieri–Lang](https://github.com/openai/math/tree/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026)，定理 A、定理 C(i)。
-4. M. Davidson、T. D. Wooley，[Bombieri–Lang and the main conjecture for systems of diagonal equations](https://hexagonmath.org/pdf/2612.01303v1)，定理 1.2 及第 3 页。
-5. M. Davidson、T. D. Wooley，[Bombieri–Lang, Hypothesis K* and Waring’s problem](https://hexagonmath.org/pdf/2612.01182v2)，§2，尤其命题 2.1 和引理 2.2–2.3。
-6. M. Davidson、T. D. Wooley，[Fujita invariants of subvarieties of hypersurfaces](https://hexagonmath.org/pdf/2612.02186v2)，引理 2.1、命题 3.1、引理 4.1–4.2、备注 4.3。
-7. D. Abramovich，[A high fibered power of a family of varieties of general type dominates a variety of general type](https://arxiv.org/pdf/alg-geom/9604024)，定理 0.1。
-8. D. Abramovich，[Lang 映射的泛性质](https://arxiv.org/pdf/alg-geom/9512015)，定理 1.1。
-9. A. K. Sengupta，[Manin’s Conjecture and the Fujita invariant of finite covers](https://arxiv.org/pdf/1712.07780)，预印本命题 2.7，仅用于旧稿交叉核对。
-10. A. Sutherland，[Vojta’s conjecture and strong Bombieri–Lang 的形式化检查记录](https://math.mit.edu/~drew/vojta/)，另见[所检查的命题](https://math.mit.edu/~drew/vojta/logs/TruncatedVojta.lean)。检查范围不包括本文。
+1. L. B. Pierce，[On discrete fractional integral operators and mean values of Weyl sums](https://arxiv.org/abs/1005.4052)，*Bull. Lond. Math. Soc.* **43** (2011), no. 3, 597–612（`arXiv:1005.4052`），§5.1，式 (5.3)–(5.4)。
+2. S. Chow、R. Dietmann，[Birch's theorem in fewer variables](https://hexagonmath.org/2612.01280v3)，Hexagon 预印本 `hexagon:2612.01280v3`，[全文](https://hexagonmath.org/pdf/2612.01280v3)，第 2 页、§1.5 定理 1.6、附录 A 和 B（2026 年 12 月 21 日 v3 修订稿）。
+3. OpenAI，[Vojta’s conjecture and strong Bombieri–Lang](https://github.com/openai/math/tree/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026)（2026 年 12 月 11 日），定理 A、定理 C(i)。
+4. M. Davidson、T. D. Wooley，[Bombieri–Lang and the main conjecture for systems of diagonal equations](https://hexagonmath.org/2612.01303v1)，Hexagon 预印本 `hexagon:2612.01303v1`（2026 年 12 月 12 日），定理 1.2 及第 3 页。
+5. M. Davidson、T. D. Wooley，[Bombieri–Lang, Hypothesis $K^*$, and Waring's problem](https://hexagonmath.org/2612.01182v2)，Hexagon 预印本 `hexagon:2612.01182v2`（2026 年 12 月 11 日），§2，尤其命题 2.1 和引理 2.2–2.3。
+6. M. Davidson、T. D. Wooley，[Fujita invariants of subvarieties of hypersurfaces](https://hexagonmath.org/2612.02186v2)，Hexagon 预印本 `hexagon:2612.02186v2`（2026 年 12 月 15 日），引理 2.1、命题 3.1、引理 4.1–4.2、备注 4.3。
+7. D. Abramovich，[A high fibered power of a family of varieties of general type dominates a variety of general type](https://arxiv.org/abs/alg-geom/9604024)，*Invent. Math.* **128** (1997), no. 3, 481–494（`arXiv:alg-geom/9604024`），定理 0.1。
+8. D. Abramovich，[Lang maps and Harris's conjecture — a note in search for content](https://arxiv.org/abs/alg-geom/9512015)，预印本（1995，`arXiv:alg-geom/9512015`），定理 1.1。
+9. A. K. Sengupta，[Manin's Conjecture and the Fujita invariant of finite covers](https://arxiv.org/abs/1712.07780)，*Algebra Number Theory* **15** (2021), no. 8, 2071–2087（`arXiv:1712.07780`，arXiv 预印本版命题 2.7，仅用于旧稿交叉核对）。
+10. A. V. Sutherland，[Vojta’s conjecture and strong Bombieri–Lang: verification status](https://math.mit.edu/~drew/vojta/)（2026 年 12 月 15 日），另见[所检查的命题](https://math.mit.edu/~drew/vojta/logs/TruncatedVojta.lean)。
+11. H. Zhou，[Companion Lean 4 + Mathlib formalization](https://github.com/skyvegetable666/waring-paucity-lean)（2026）。

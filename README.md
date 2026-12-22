@@ -1,8 +1,12 @@
-# Waring Paucity Conjecture — Lean 4 Formalization
+# Waring Paucity Conjecture — English Paper & Lean 4 Formalization
 
 [![Lean 4 CI](https://github.com/skyvegetable666/waring-paucity-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/skyvegetable666/waring-paucity-lean/actions/workflows/ci.yml)
 
-Lean 4 + Mathlib (`v4.34.1`, matching [`openai/math`](https://github.com/openai/math)) formalization of the proof scheme in [`docs/Waring-paucity-audit.md`](docs/Waring-paucity-audit.md) for the **paucity conjecture for equal sums of like powers**:
+- **English Manuscript (PDF):** [`paper.pdf`](paper.pdf) (*A Proof Scheme for the Paucity Conjecture on Equal Sums of Like Powers*)
+- **LaTeX Source:** [`paper/main.tex`](paper/main.tex)
+- **Readable Markdown Editions:** [English (`docs/Waring-paucity-en.md`)](docs/Waring-paucity-en.md) · [中文原稿 (`docs/Waring-paucity-audit.md`)](docs/Waring-paucity-audit.md)
+
+Lean 4 + Mathlib (`v4.34.1`, matching [`openai/math`](https://github.com/openai/math)) formalization accompanying [`paper.pdf`](paper.pdf) for the **paucity conjecture for equal sums of like powers**:
 
 For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ be the number of ordered positive integer solutions to
 $$x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B,$$

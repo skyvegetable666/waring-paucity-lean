@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\AAf}{\mathbf{A}}
+\newcommand{\QQ}{\mathbf{Q}}
+\newcommand{\QQbar}{\overline{\mathbf{Q}}}
+\newcommand{\CC}{\mathbf{C}}
+\newcommand{\RR}{\mathbf{R}}
+\newcommand{\ZZ}{\mathbf{Z}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\LL}{\mathcal{L}}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\htop}{ht}
+\DeclareMathOperator{\Mat}{Mat}
+
+\title{A Proof Scheme for the Paucity Conjecture\\
+on Equal Sums of Like Powers}
+\author{Haotian Zhou\\[2pt]
+\small Tsinghua University, Beijing, China\\
+\small\texttt{zhouht26@mails.tsinghua.edu.cn}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to $x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k$ with $1 \le x_i, y_i \le B$, and let $E_{s,k}(B)$ denote the number of non-diagonal solutions. We establish an unconditional algebro-geometric Fujita invariant gap on the underlying projective hypersurface $X \subset \PP^{2s-1}$: every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a maximal linear subspace $\PP^{s-1}$ admits a nonzero global section in $H^0(W, \omega_W((s-1)H))$ on any smooth projective resolution $W \to Y$, and therefore satisfies $a(Y, H) \le s - 1$, whereas $a(\PP^{s-1}, H) = s$. The proof relies on a cohomology vanishing lemma for negative twists on resolutions and an exterior-power Koszul complex, completely avoiding the minimal model program. Combining this geometric gap with the open-set point-counting theorem of Chow and Dietmann (or directly with an independent deduction from the weak Bombieri--Lang conjecture over $\QQ$ and theorems of Abramovich given in Appendix~\ref{app:A}), we show that weak Bombieri--Lang over $\QQ$ implies $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ and $I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon})$ for every $\epsilon > 0$. Core algebraic, combinatorial, and cohomological deductions have been formally verified in Lean~4.
+\end{abstract}
+
+\section{Statement of Results, Dependencies, and Literature Context}\label{sec:intro}
+
+For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
+\[
+x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B.
+\]
+Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called \emph{diagonal solutions}; we denote the number of remaining (non-diagonal) solutions by $E_{s,k}(B)$. The paucity conjecture, as recorded for instance in Pierce~\cite[eq.~(5.4)]{Pierce}, asserts that $I_{s,k}(B) = s! B^s + o(B^s)$ as $B \to \infty$.
+
+\begin{theorem}\label{thm:main}
+Adopting Theorem~1.6 of Chow and Dietmann~\cite{CD} (version~3), for every $2 \le s < k$ and every $\epsilon > 0$ one has
+\begin{equation}\label{eq:main}
+E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}, \qquad
+I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}).
+\end{equation}
+\end{theorem}
+
+Taking $0 < \epsilon < 1$ yields the paucity conjecture across the full range $2 \le s < k$. Note that the boundary case $s = k$ lies outside the scope of the conjecture. Throughout this paper, ``critical equality'' refers to subvarieties achieving the Fujita invariant $a(Y, H) = s$.
+
+\paragraph{Structure and dependencies.}
+Sections~\ref{sec:geom}--\ref{sec:audit} establish the geometric core of the argument using only standard results of complex algebraic geometry, with no arithmetic hypotheses. Section~\ref{sec:arith} deduces \eqref{eq:main} directly from \cite[Theorem~1.6]{CD}. Appendix~\ref{app:A} provides a self-contained verification along the lines of \cite{CD, DW-Kstar}, deriving the required point-counting bound for $(X, U)$ directly from the weak Bombieri--Lang conjecture over $\QQ$ together with two theorems of Abramovich~\cite{Abr97, Abr95}. Consequently, even if all recent preprints are treated as awaiting peer verification, the present work establishes an independently auditable conditional implication:
+\[
+\text{Weak Bombieri--Lang over }\QQ \quad\Longrightarrow\quad \eqref{eq:main}.
+\]
+The rational-point, empty-boundary specialization of Theorem~A in the OpenAI preprint~\cite{OAI} implies the above weak Bombieri--Lang statement (see Section~\ref{sec:arith}), and version~3 of \cite{CD} invokes weak Bombieri--Lang as a theorem on that basis. We do not re-prove~\cite{OAI} from scratch here; our unconditional statement~\eqref{eq:main} is predicated on the correctness of the cited results and has not yet undergone peer review. A companion Lean~4 + Mathlib repository~\cite{LeanRepo} formally verifies the linear-space classification, the inductive vanishing lemma, the Koszul cohomology chase, the scaling lemma, and the final asymptotic deduction.
+
+\paragraph{Literature boundaries.}
+A review of arXiv, public GitHub repositories, and Hexagon preprints (searching for \emph{paucity conjecture}, \emph{equal sums of like powers}, \emph{non-diagonal solutions}, \emph{Weyl moments}, \emph{Hypothesis K*}, \emph{Fujita invariant}, and \emph{weak Manin}) did not locate an existing derivation of \eqref{eq:main} across the full range $2 \le s < k$. Three distinctions clarify the relation to concurrent work:
+\begin{enumerate}
+\item Davidson and Wooley~\cite[Theorem~1.2]{DW-diag} obtain the total upper bound $I_{s,k}(B) = O(B^{s+\epsilon})$ for a single equation with $s < k$, and explicitly remark on p.~3 that establishing paucity of non-diagonal solutions remains open. An upper bound of order $B^{s+\epsilon}$ alone cannot isolate the main term $s! B^s$.
+\item Theorem~1.1 of Chow and Dietmann~\cite{CD} for general affine equations requires more variables for a single equation than are available here; instead, we apply their open-set counting result~\cite[Theorem~1.6]{CD}.
+\item Our differential-form construction is inspired by Davidson and Wooley~\cite[Lemma~4.1]{DW-Fujita}. Under the present parameters, Remark~4.3 of~\cite{DW-Fujita} only shows that certain subvarieties contain large linear spaces, which does not imply that those subvarieties \emph{are} linear spaces. By proving a vanishing lemma directly on a smooth resolution (Section~\ref{sec:vanishing}), we bypass this obstacle entirely.
+\end{enumerate}
+
+\section{The Geometric Theorem and Maximal Linear Subspaces}\label{sec:geom}
+
+Let $V = \CC^{2s}$, and let $\PP(V) \simeq \PP^{2s-1}$ parameterize lines in $V$. Consider the projective hypersurface
+\[
+X = \{F = 0\} \subset \PP^{2s-1}, \qquad
+F(x, y) = \sum_{i=1}^s x_i^k - \sum_{i=1}^s y_i^k.
+\]
+The defining polynomial $F$ has coefficients in $\QQ$. Since $k \ge 3$, its partial derivatives have no common projective zero, so $X$ is smooth. Because $2s - 1 \ge 3$, any two hypersurface components of positive degree would intersect and any multiple component would violate smoothness; hence $X$ is geometrically integral. Set $n = \dim X = 2s - 2$ and $\iota = 2s - k$, so that $K_X = -\iota H$, where $H$ denotes the hyperplane class. Put
+\[
+a_0 = s - 1, \qquad
+\LL = \bigcup_{\Lambda \simeq \PP^{s-1},\ \Lambda \subset X} \Lambda, \qquad
+U = X \setminus \LL.
+\]
+
+For any positive-dimensional integral closed subvariety $Y \subseteq X$, choose a smooth projective resolution $W \to Y$, write $f \colon W \to X$ for the composite morphism, and continue to write $H = f^*\OO_X(1)$. Recall that the \emph{Fujita invariant} is defined by
+\[
+a(Y, H) = \inf\{t \in \RR : K_W + t H \text{ is pseudoeffective}\},
+\]
+where a divisor class is pseudoeffective if its numerical class lies in the closure of the effective cone. We prove the following sharper effective non-vanishing statement.
+
+\begin{theorem}\label{thm:geom}
+Let $2 \le s < k$, and let $Y \subseteq X$ be any positive-dimensional integral closed subvariety with smooth projective resolution $W \to Y$. Then
+\begin{equation}\label{eq:nonvanish}
+Y \text{ is not a }\PP^{s-1}\text{ contained in }X
+\quad\Longrightarrow\quad
+H^0(W, \omega_W(a_0 H)) \ne 0.
+\end{equation}
+In particular, $a(Y, H) \le s - 1$ whenever $Y$ is not a $\PP^{s-1} \subset X$, whereas $a(\PP^{s-1}, H) = s$.
+\end{theorem}
+
+Theorem~\ref{thm:geom} includes the case $Y = X$ and applies without assuming that $Y$ is smooth or normal.
+
+\begin{proposition}[Classification of linear subspaces]\label{prop:planes}
+Let $2 \le s < k$.
+\begin{enumerate}
+\item[(i)] Every linear subspace $\PP^d \subset X$ satisfies $d \le s - 1$.
+\item[(ii)] There are only finitely many $\PP^{s-1} \subset X$, all defined over $\QQbar$, and their union $\LL$ is defined over $\QQ$ (so $U$ is an open subvariety defined over $\QQ$).
+\item[(iii)] A projective point $[x : y] \in X(\QQ)$ represented by a vector $(x, y) \in \ZZ_{>0}^{2s}$ with all positive coordinates lies in $U$ if and only if $(x, y)$ is a non-diagonal solution.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Suppose $\PP^d \subset X$. In adapted linear coordinates on $\PP^{2s-1}$, the tangential partial derivatives of $F$ along $\PP^d$ vanish identically on $\PP^d$. The remaining $2s - 1 - d$ normal partial derivatives are homogeneous polynomials of degree $k - 1 > 0$; by smoothness of $X$, they have no common zero on $\PP^d$. Consequently $2s - 1 - d > d$, so $d \le s - 1$.
+
+(ii) On a linear subspace $\Lambda \simeq \PP^{s-1} \subset X$, choose $s$ linearly independent restrictions $u_1, \ldots, u_s$ from the original $2s$ homogeneous coordinates, and express the restrictions of the remaining $s$ coordinates as linear forms $L_1(u), \ldots, L_s(u)$. Moving the latter to the right-hand side of $F|_\Lambda = 0$ gives an identity of homogeneous polynomials
+\[
+\sum_{i=1}^s e_i u_i^k = \sum_{j=1}^s e'_j L_j(u)^k, \qquad e_i, e'_j \in \{1, -1\}.
+\]
+Since $k - 2 \ge 1$, applying $\partial^{k-2}/\partial u_i^{k-2}$ to both sides yields $u_i^2 \in \spanop_\CC\{L_1^2, \ldots, L_s^2\}$ for each $1 \le i \le s$. Because $u_1^2, \ldots, u_s^2$ are linearly independent, the two subspaces $\spanop_\CC\{u_1^2, \ldots, u_s^2\}$ and $\spanop_\CC\{L_1^2, \ldots, L_s^2\}$ coincide. In particular, each $L_j^2$ has no cross terms $u_a u_b$ ($a \ne b$), so $L_j$ is a scalar multiple of a single variable $u_{\sigma(j)}$. Dimension equality forces $\sigma$ to be a bijection, and matching coefficients of $u_{\sigma(j)}^k$ shows that each proportionality scalar $\alpha_j$ satisfies $\alpha_j^k = e_{\sigma(j)} / e'_j = \pm 1$. Hence there are only finitely many $\PP^{s-1} \subset X$, all defined over $\QQbar$, and $\LL$ is invariant under $\operatorname{Gal}(\QQbar/\QQ)$, so $U = X \setminus \LL$ is defined over $\QQ$.
+
+(iii) If $\Lambda \simeq \PP^{s-1} \subset X$ contains a real point represented by a vector with all positive coordinates, then every proportionality scalar $\alpha_j$ in (ii) is a positive real number satisfying $\alpha_j^k = \pm 1$, forcing $\alpha_j = 1$ and $e_{\sigma(j)} = e'_j$. Thus each matched pair of coordinates appears with opposite signs in $F$, meaning one $x$-coordinate and one $y$-coordinate. Conversely, every diagonal plane given by permuting the $x$- and $y$-coordinates lies in $\LL$. Therefore an all-positive vector defines a point in $U$ if and only if it is a non-diagonal solution.
+\end{proof}
+
+\section{A Vanishing Lemma on Resolutions}\label{sec:vanishing}
+
+The negative-twist regime of the following lemma is the key mechanism behind the proof. For an integer $t$, we write $\omega_M(tL) = \omega_M \otimes \OO_M(tL)$.
+
+\begin{lemma}\label{lem:vanishing}
+Let $M$ be a smooth complex integral projective variety of dimension $r \ge 1$, let $g \colon M \to \PP^N$ be a morphism that is immersive at a general point, and set $L = g^*\OO_{\PP^N}(1)$. Let $1 \le A \le r$ be an integer. If
+\[
+H^0(M, \omega_M(AL)) = 0,
+\]
+then for all integers $0 \le q \le A - 1$ and $t \le A$,
+\begin{equation}\label{eq:vanishing}
+H^q(M, \omega_M(tL)) = 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $g$ is generically immersive, $\dim g(M) = r$, so $L$ is basepoint-free, big, and nef. We first treat $q = 0$. Pick any nonzero global section $s \in H^0(M, L)$; for $t \le A$, multiplication by $s^{A-t}$ injects $H^0(M, \omega_M(tL))$ into $H^0(M, \omega_M(AL)) = 0$, proving \eqref{eq:vanishing} for $q = 0$. This also establishes the base case $A = 1$.
+
+Assume henceforth that $A \ge 2$ and $1 \le q \le A - 1$. When $t > 0$, the divisor $tL$ is big and nef, so \eqref{eq:vanishing} holds immediately by the Kawamata--Viehweg vanishing theorem.
+
+Next consider $t = 0$. Suppose for contradiction that $H^q(M, \omega_M) \ne 0$. By Serre duality and Hodge symmetry on the smooth complex projective variety $M$,
+\[
+0 \ne H^{r-q}(M, \OO_M), \qquad\text{whence there exists } 0 \ne \alpha \in H^0(M, \Omega_M^{r-q}).
+\]
+Taking exterior powers of the Euler exact sequence on $\PP^N$ exhibits $\Omega_{\PP^N}^q(q+1)$ as a quotient of the trivial vector bundle $\bigwedge^{q+1}(\CC^{N+1})^\vee \otimes \OO_{\PP^N}$, so $\Omega_{\PP^N}^q(q+1)$ is globally generated. Choose a point $p \in M$ at which $\alpha(p) \ne 0$ and the differential $dg_p$ is injective. Pulling back global sections of $\Omega_{\PP^N}^q(q+1)$ along $g$ spans the fiber $\Omega_M^q((q+1)L)_p$. Since the exterior product pairing $\Omega_{M,p}^{r-q} \times \Omega_{M,p}^q \to \omega_{M,p}$ is nondegenerate, there exists a global section $\lambda \in H^0(\PP^N, \Omega_{\PP^N}^q(q+1))$ such that $(\alpha \wedge g^*\lambda)(p) \ne 0$. This produces a nonzero section in $H^0(M, \omega_M((q+1)L))$, contradicting $q + 1 \le A$ and the already established $q = 0$ vanishing.
+
+Finally, suppose $t < 0$; we proceed by induction on $A$. Choose the pullback $D \in |L|$ of a general hyperplane in $\PP^N$. Because $\dim g(M) = r \ge A \ge 2$ and $|L|$ is basepoint-free, Bertini's theorem (including Jouanolou's irreducibility theorem) ensures that $D$ is smooth and irreducible of dimension $r - 1$. Moreover, $D$ meets the dense open locus where $g$ is immersive, so $g|_D$ remains generically immersive. From the adjunction exact sequence
+\[
+0 \longrightarrow \omega_M((A-1)L) \longrightarrow \omega_M(AL) \longrightarrow \omega_D((A-1)L|_D) \longrightarrow 0
+\]
+together with $H^1(M, \omega_M((A-1)L)) = 0$ (by Kawamata--Viehweg vanishing, as $A - 1 \ge 1$), we obtain $H^0(D, \omega_D((A-1)L|_D)) = 0$. Applying the induction hypothesis to $(D, L|_D, A - 1)$ yields
+\[
+H^{q-1}(D, \omega_D(tL|_D)) = 0 \qquad (0 \le q - 1 \le A - 2,\ t < 0).
+\]
+Now consider the twisted adjunction exact sequence
+\[
+0 \longrightarrow \omega_M(tL) \longrightarrow \omega_M((t+1)L) \longrightarrow \omega_D(tL|_D) \longrightarrow 0.
+\]
+Its long exact cohomology sequence gives an injection $H^q(M, \omega_M(tL)) \hookrightarrow H^q(M, \omega_M((t+1)L))$ for every $t < 0$. Iterating this injection upward to the already established vanishing at $t = 0$ yields \eqref{eq:vanishing}.
+\end{proof}
+
+\begin{remark}
+One cannot deduce the $t < 0$ case of Lemma~\ref{lem:vanishing} by directly applying Serre duality and Kawamata--Viehweg vanishing: Serre duality converts $H^q(M, \omega_M(tL))$ for $t < 0$ into $H^{r-q}(M, \OO_M(-tL))^\vee$, which is structure-sheaf cohomology of a \emph{positive} twist and generally does not vanish when $r - q < r$. Lemma~\ref{lem:vanishing} circumvents this by handling $t = 0$ via Hodge symmetry and descending to $t < 0$ via hyperplane induction.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:geom} Across All Dimensions}\label{sec:proof-geom}
+
+Let $Y \subseteq X$ be a positive-dimensional integral closed subvariety, let $W \to Y$ be a smooth projective resolution, and write $r = \dim Y = \dim W$. Because $W \to Y$ is birational, the composite morphism $W \to \PP(V)$ is generically immersive, so Lemma~\ref{lem:vanishing} applies to $(W, H)$.
+
+\subsection{Low dimension: $r < s$}\label{subsec:low-dim}
+
+If $Y$ is a linear subspace not equal to any $\PP^{s-1}$, then $r \le s - 2$. On $Y \simeq \PP^r$, the bundle $\omega_Y(a_0 H) \simeq \OO_{\PP^r}(s - 2 - r)$ admits a nonzero global section; pulling it back to $W$ and multiplying by the Jacobian section of the birational morphism $W \to Y$ yields \eqref{eq:nonvanish}.
+
+If $Y$ is not a linear subspace, then $\deg Y \ge 2$. Taking $r - 1$ successive general hyperplane sections produces a flag $W = W_r \supset W_{r-1} \supset \cdots \supset W_1 = C$ of smooth irreducible subvarieties with $\dim W_j = j$, on each of which $H$ is big and nef. For each $j \ge 2$, consider the adjunction exact sequence
+\[
+0 \longrightarrow \omega_{W_j}((j-1)H) \longrightarrow \omega_{W_j}(jH) \longrightarrow \omega_{W_{j-1}}((j-1)H) \longrightarrow 0.
+\]
+By Kawamata--Viehweg vanishing, $H^1(W_j, \omega_{W_j}((j-1)H)) = 0$, so restriction on global sections is surjective at every step. On the smooth curve $C$, we have $\deg(H|_C) = H^r = \deg Y \ge 2 > 0$, whence $h^1(C, \omega_C(H)) = h^0(C, \OO_C(-H)) = 0$ by Serre duality. By Riemann--Roch,
+\[
+h^0(W, \omega_W(rH)) \ge h^0(C, \omega_C(H)) = g(C) - 1 + \deg Y > 0
+\]
+(which holds directly when $r = 1$). Multiplying by the $(a_0 - r)$-th power of a nonzero section of $H$ gives \eqref{eq:nonvanish}.
+
+\subsection{High dimension: $r \ge s$}\label{subsec:high-dim}
+
+Set $c = \codim_X Y = 2s - 2 - r$. Since $s \le r \le 2s - 2$ and $k \ge s + 1$, we have
+\begin{equation}\label{eq:bounds}
+0 \le c \le s - 2 = a_0 - 1, \qquad \iota = 2s - k \le s - 1 = a_0.
+\end{equation}
+Suppose for contradiction that $H^0(W, \omega_W(a_0 H)) = 0$. Since $1 \le a_0 \le r$, Lemma~\ref{lem:vanishing} implies
+\begin{equation}\label{eq:W-vanish}
+H^q(W, \omega_W(tH)) = 0 \qquad (0 \le q \le c,\ t \le a_0).
+\end{equation}
+
+\paragraph{Step 1: Constructing a nonzero section.}
+Because $X$ is smooth and $f \colon W \to X$ is generically immersive, the pullback map $f^*\Omega_X^r \to \omega_W$ is nonzero at a general point of $W$. Using $\dim X = r + c$ and $K_X = -\iota H$, exterior duality on $X$ gives
+\[
+(\Omega_X^r)^\vee \simeq \Omega_X^c \otimes \omega_X^{-1} \simeq \OO_X((\iota - c)H) \otimes \bigwedge^c (\Omega_X^1(1)).
+\]
+We thus obtain a nonzero global section
+\begin{equation}\label{eq:beta}
+0 \ne \beta \in H^0\!\left(W,\, \omega_W((\iota - c)H) \otimes \bigwedge^c f^*(\Omega_X^1(1))\right).
+\end{equation}
+Note that this requires only that $df$ have full rank generically, allowing arbitrary exceptional divisors for $f$.
+
+\paragraph{Step 2: Embedding into a quotient bundle.}
+On $X$, the twisted conormal exact sequence and restricted Euler exact sequence read
+\begin{align*}
+0 &\longrightarrow \OO_X(1-k) \xrightarrow{\ dF\ } \Omega_{\PP(V)}^1(1)|_X \longrightarrow \Omega_X^1(1) \longrightarrow 0, \\
+0 &\longrightarrow \Omega_{\PP(V)}^1(1)|_X \longrightarrow V^\vee \otimes \OO_X \longrightarrow \OO_X(1) \longrightarrow 0.
+\end{align*}
+Because $\nabla F$ vanishes nowhere on $X$, the line bundle $\OO_X(1-k)$ embeds as a subbundle of $V^\vee \otimes \OO_X$. Forming the quotient bundle and pulling back to $W$ defines a vector bundle $Q$ on $W$ fitting into two short exact sequences:
+\begin{align*}
+0 &\longrightarrow L_0 \longrightarrow V^\vee \otimes \OO_W \longrightarrow Q \longrightarrow 0, \qquad L_0 = \OO_W((1-k)H), \\
+0 &\longrightarrow f^*(\Omega_X^1(1)) \longrightarrow Q \longrightarrow \OO_W(H) \longrightarrow 0.
+\end{align*}
+Taking the $c$-th exterior power of the second sequence gives a subbundle inclusion $\bigwedge^c f^*(\Omega_X^1(1)) \hookrightarrow \bigwedge^c Q$. Hence \eqref{eq:beta} yields a nonzero global section
+\begin{equation}\label{eq:beta-prime}
+0 \ne \beta' \in H^0(W, \mathcal{G}), \qquad \mathcal{G} = \omega_W((\iota - c)H) \otimes \bigwedge^c Q.
+\end{equation}
+
+\paragraph{Step 3: Proving $H^0(W, \mathcal{G}) = 0$.}
+Taking the exterior-power Koszul resolution associated to the line subbundle $L_0 \hookrightarrow V^\vee \otimes \OO_W$ and tensoring with $\omega_W((\iota - c)H)$, we obtain an exact complex of vector bundles on $W$:
+\begin{equation}\label{eq:koszul}
+0 \longrightarrow \mathcal{F}_c \longrightarrow \cdots \longrightarrow \mathcal{F}_1 \longrightarrow \mathcal{F}_0 \longrightarrow \mathcal{G} \longrightarrow 0,
+\quad
+\mathcal{F}_j = \bigwedge^{c-j} V^\vee \otimes \omega_W\big((\iota - c - j(k-1))H\big).
+\end{equation}
+Locally splitting $V^\vee \otimes \OO_W \simeq L_0 \oplus Q$ immediately verifies exactness (for $c = 0$, $\mathcal{F}_0 = \mathcal{G}$ directly).
+
+By \eqref{eq:bounds}, every index $0 \le j \le c$ satisfies $j \le a_0 - 1$ and $\iota - c - j(k-1) \le a_0$. Consequently, \eqref{eq:W-vanish} gives $H^j(W, \mathcal{F}_j) = 0$ for all $0 \le j \le c$. Setting $\mathcal{K}_0 = \mathcal{G}$ and $\mathcal{K}_{j+1} = \ker(\mathcal{F}_j \to \mathcal{K}_j)$, so that $\mathcal{K}_c \simeq \mathcal{F}_c$, the associated long exact cohomology sequences yield a chain of injections
+\[
+H^0(W, \mathcal{G}) \hookrightarrow H^1(W, \mathcal{K}_1) \hookrightarrow \cdots \hookrightarrow H^c(W, \mathcal{F}_c) = 0,
+\]
+contradicting \eqref{eq:beta-prime}. Thus \eqref{eq:nonvanish} holds for $r \ge s$ as well, completing the proof of Theorem~\ref{thm:geom}. \qed
+
+\section{Critical Equality, Boundary Cases, and Audit of the MMP Route}\label{sec:audit}
+
+Theorem~\ref{thm:geom} establishes a discrete gap of size~$1$ below the maximal Fujita invariant: among all positive-dimensional integral closed subvarieties $Y \subseteq X$, those with $a(Y, H) = s$ are precisely the finitely many linear spaces $\PP^{s-1} \subset X$, while all others satisfy $a(Y, H) \le s - 1$. Notice that the proof of Theorem~\ref{thm:geom} in Sections~\ref{sec:vanishing}--\ref{sec:proof-geom} uses only that $X \subset \PP^{2s-1}$ is a smooth hypersurface of degree $k \ge s + 1$; the diagonal structure of $F$ is needed only in Proposition~\ref{prop:planes} to classify the $\PP^{s-1}$'s and verify their finiteness. Table~\ref{tab:boundary} summarizes the delicate boundary regimes.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lp{11.5cm}}
+\hline
+\textbf{Regime} & \textbf{Verification detail} \\
+\hline
+$r = s$ & $c = s - 2 = a_0 - 1$: the highest vanishing group $H^c$ remains inside \eqref{eq:vanishing}. At $t = 0$, the wedge argument uses $q + 1 \le a_0$. Negative-twist induction terminates at $A = 1, q = 0$. \\[3pt]
+$r = s - 1$ & $c = s - 1$ lies outside the range of \eqref{eq:vanishing}; Section~\ref{subsec:low-dim} handles this dimension via curve sections, isolating degree-$1$ linear spaces $\PP^{s-1}$. \\[3pt]
+$k = s + 1$ & $\iota = a_0$: even at $c = 0$ ($Y = X$), the $j = 0$ twist $\iota - c = a_0$ does not exceed $a_0$. \\[3pt]
+$s = 2$ & High-dimensional regime reduces to $r = 2, c = 0$; nonlinear curves have $\deg Y \ge 2$. The counting exponent $a_0 + \epsilon = 1 + \epsilon > 1$ ensures convergence when summing over $\gcd$'s. \\[3pt]
+Non-normal $Y$ & Differential bundles are used exclusively on the smooth resolution $W$ and the smooth ambient hypersurface $X$; adjunction and duality are never applied to $Y$ itself. \\
+\hline
+\end{tabular}
+\caption{Summary of boundary regimes in Theorem~\ref{thm:geom}.}\label{tab:boundary}
+\end{table}
+
+\paragraph{Audit of an earlier MMP argument.}
+In an earlier draft, critical equality $a(Y, H) = s$ was analyzed by running the minimal model program (MMP) on $K_W + sH$. A line-by-line audit confirmed that such an approach requires three qualifications:
+\begin{enumerate}
+\item When $a(Y, H) = s$, the divisor $K_W + sH$ is pseudoeffective rather than non-pseudoeffective, so \cite[Proposition~3.1]{DW-Fujita} cannot be quoted verbatim; only its contraction analysis applies (cross-checked via Sengupta~\cite[Proposition~2.7]{Sengupta}, choosing the boundary as a low-coefficient average of general members of $|H|$ of total class $sH$).
+\item On a common resolution of the general fiber $p \colon R \to F_0$ ($F_0$ normal), an effective $p$-exceptional divisor $D_R$ satisfies $p_*\OO_R(m D_R) = \OO_{F_0}$ for sufficiently divisible $m$ and hence is not big when $\dim R > 0$; ``not big'' alone does not imply ``not pseudoeffective,'' so one must retain a strictly positive multiple of the big class $H$ whenever the lower-dimensional threshold is $< s$.
+\item When the MMP fiber space base is a point, all prime divisors on the normalization must be retained before comparing coefficients of principal divisors under a common rational top-degree differential form, as numerical equivalence of pullbacks alone does not transfer singularity bounds.
+\end{enumerate}
+Our proof in Sections~\ref{sec:vanishing}--\ref{sec:proof-geom} dispenses entirely with these three steps, with ACC for thresholds, and with the minimal model program.
+
+\section{Arithmetic Input and Final Point Count}\label{sec:arith}
+
+\paragraph{Applying Chow--Dietmann.}
+By Theorem~1.6 in \S1.5 of Chow and Dietmann~\cite{CD} (version~3), let $Z \subset \PP_{\QQ}^{N-1}$ be geometrically integral, let $U_0 \subset Z$ be a dense open subset defined over $\QQ$, and let $a \ge 1$. Suppose every positive-dimensional integral closed subvariety $Y \subseteq Z_{\QQbar}$ meeting $(U_0)_{\QQbar}$ (including $Z_{\QQbar}$ itself when $\dim Z \ge 1$) satisfies $a(Y, H) \le a$. Then for every $\epsilon > 0$,
+\begin{equation}\label{eq:CD}
+\#\{v \in \ZZ^N : 0 < \|v\|_\infty \le B,\ [v] \in U_0\} \ll_{N,\deg Z,\epsilon} B^{a+\epsilon},
+\end{equation}
+including non-primitive integer vectors. Embedding $\QQbar \hookrightarrow \CC$, flat base change for coherent cohomology transfers \eqref{eq:nonvanish} to every such subvariety over $\QQbar$. Specializing \eqref{eq:CD} to $Z = X$, $N = 2s$, $U_0 = U$, and $a = s - 1 \ge 1$, Theorem~\ref{thm:geom} and Proposition~\ref{prop:planes} verify every hypothesis. Since non-diagonal positive integer solutions form a subset of the vectors counted in \eqref{eq:CD} by Proposition~\ref{prop:planes}(iii), we obtain the first bound in \eqref{eq:main}.
+
+For the diagonal solutions, set $M = \lfloor B \rfloor$. There are $M(M - 1)\cdots(M - s + 1)$ choices of $s$ pairwise distinct integers in $\{1, \ldots, M\}$ for $(x_1, \ldots, x_s)$, each admitting exactly $s!$ ordered diagonal pairings $(y_1, \ldots, y_s)$. Tuples $(x_1, \ldots, x_s)$ with at least one repeated entry number $O_s(M^{s-1})$, and each admits at most $s!$ diagonal pairings. Hence
+\[
+I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1}).
+\]
+Adding $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ establishes the asymptotic formula in \eqref{eq:main}.
+
+\paragraph{Role of weak Bombieri--Lang and Lean~4 formalization.}
+The sole arithmetic hypothesis underlying \cite[Theorem~1.6]{CD} is the \emph{weak Bombieri--Lang conjecture over $\QQ$}: on every positive-dimensional smooth projective geometrically integral variety $Z$ over $\QQ$ of general type, $Z(\QQ)$ is not Zariski dense. On p.~2, \cite{CD} cites Theorem~C(i) of~\cite{OAI}. One may also verify this directly from Theorem~A of~\cite{OAI}: take boundary $D = \varnothing$, degree bound $r = 1$, base field $\QQ$, big line bundle $K_Z$, and $\varepsilon = 1/2$. Both the discriminant term and the truncated counting function vanish, leaving
+\[
+h_{K_Z}(z) \le \tfrac{1}{2} h_{K_Z}(z) + O(1)
+\]
+outside a proper Zariski closed subset of $Z$. Because $K_Z$ is big, Kodaira's lemma gives $m K_Z \sim A + E$ for some $m \ge 1$, an ample divisor $A$, and an effective divisor $E$. Outside the support of $E$, the Weil height $h_E$ is bounded from below, so $h_A$ is bounded from above; Northcott's theorem implies finiteness of the remaining rational points, establishing weak Bombieri--Lang over $\QQ$. (The formal verification record of Sutherland~\cite{Sutherland} audits the upstream Lean statement \texttt{TruncatedVojta.lean} from~\cite{OAI}, while our companion Lean~4 repository~\cite{LeanRepo} formalizes the present paper's algebraic classification of $\PP^{s-1} \subset X$, the inductive proof of Lemma~\ref{lem:vanishing}, the Koszul cohomology chase of Theorem~\ref{thm:geom}, the grid scaling lemma, and the deduction of \eqref{eq:main}.)
+
+\appendix
+\section{Auditing the Arithmetic Deduction from Weak Bombieri--Lang}\label{app:A}
+
+In this appendix we do not treat \eqref{eq:CD} as a black box; instead, following Appendices~A--B of~\cite{CD} and \S2 of~\cite{DW-Kstar}, we derive \eqref{eq:CD} for our fixed pair $(X, U)$ and integer $a = s - 1$ (allowing implied constants to depend on $X, U$) using only characteristic-zero resolution of singularities, Bertini's theorem, boundedness of Hilbert schemes, two theorems of Abramovich~\cite{Abr97, Abr95}, Siu's invariance of plurigenera, and weak Bombieri--Lang over $\QQ$.
+
+\subsection{Selection of minimal-dimension subvarieties}\label{app:A1}
+
+Fix $\PP^N$, and let $A_i \subset \PP^N(\QQ)$ be finite sets with $|A_i| \to \infty$, each contained in a $\QQ$-defined closed subset $D_i \subset \PP^N$ of uniformly bounded total degree. Passing to subsequences freely, choose a sequence of geometrically integral closed subvarieties $Y_i \subset (D_i)_{\QQbar}$ of uniformly bounded degree, each containing a fixed positive proportion of $A_i$, of the \emph{smallest possible} dimension $m$. (Such a sequence exists by taking irreducible components of $D_i$ containing the most points of $A_i$.) Put $S_i = A_i \cap Y_i$. Then $m \ge 1$, and for every fixed degree bound $D$,
+\begin{equation}\label{eq:hyp-slice}
+\max_{\substack{\deg P \le D \\ P|_{Y_i} \not\equiv 0}} \#\{x \in S_i : P(x) = 0\} = o(|S_i|)
+\end{equation}
+over homogeneous polynomials $P$ with coefficients in $\QQbar$; otherwise Bézout's theorem would produce lower-dimensional components of bounded degree capturing a positive proportion along a subsequence, violating minimality of $m$. Likewise, if infinitely many $Y_i$ failed to be defined over $\QQ$, intersecting $Y_i$ with a distinct Galois conjugate would still contain $S_i \subset \PP^N(\QQ)$ while dropping dimension by Bézout's theorem. Thus we may assume each $Y_i$ is defined over $\QQ$.
+
+By induction on $h \ge 1$, for any block-multihomogeneous polynomial $G_i$ on $(\PP^N)^h$ of uniformly bounded total degree that does not vanish identically on $Y_i^h$,
+\begin{equation}\label{eq:prod-slice}
+\#\{\mathbf{x} \in S_i^h : G_i(\mathbf{x}) = 0\} = o(|S_i|^h).
+\end{equation}
+Indeed, specializing the last block to a geometric point $y_0 \in Y_i(\QQbar)$ for which $G_i(\cdot, y_0) \not\equiv 0$ on $Y_i^{h-1}$ bounds the prefixes where $G_i(\mathbf{x}', \cdot) \equiv 0$ on $Y_i$ via the $(h-1)$-fold hypothesis, while the remaining prefixes are bounded uniformly by \eqref{eq:hyp-slice}.
+
+Because projective subvarieties of bounded degree belong to finitely many Hilbert schemes (cf.\ \cite[proof of Lemma~2.2]{DW-Kstar}), we may place $(Y_i)$ together with any auxiliary rational parameters into a finite-type parameter scheme over $\QQ$. Passing to a subsequence, let $T$ be an irreducible closed subvariety of minimal dimension containing infinitely many parameter points. Then the sequence eventually avoids every fixed proper $\QQ$-closed subset of $T$. Since $T(\QQ)$ is Zariski dense in $T$, $T$ is geometrically integral (otherwise rational points would be confined to intersections of Galois-conjugate geometric components). Shrinking $T$ to any nonempty open subset discards at most finitely many indices, and by constructibility of geometric integrality in the universal family we may assume the generic fiber (and all fibers) over $T$ are geometrically integral.
+
+\subsection{Uniform bound on families of varieties of general type}\label{app:A2}
+
+We verify the following form of \cite[Proposition~2.1]{DW-Kstar}. Let $\mathcal{V} \subset \PP^N \times S$ be a projective family over $\QQ$ over a geometrically integral base $S$ whose geometric generic fiber is positive-dimensional, integral, and of general type. Retaining only the component dominating $S$ and shrinking $S$, there exist a dense open subset $\OO \subset \mathcal{V}$ and a constant $C$ such that
+\begin{equation}\label{eq:unif-fib}
+|\OO(\QQ) \cap \mathcal{V}_b| \le C \qquad \text{for all } b \in S(\QQ).
+\end{equation}
+
+\begin{proof}
+Suppose the contrary. Enumerate all proper $\QQ$-closed subsets of $\mathcal{V}$ as $Z_1, Z_2, \ldots$. For each $i$, pick $b_i \in S(\QQ)$ and a subset $A_i \subset \mathcal{V}_{b_i}(\QQ) \setminus (Z_1 \cup \cdots \cup Z_i)$ with $|A_i| \ge i$, so that the sequence $(A_i)$ eventually avoids every fixed proper $\QQ$-closed subset of $\mathcal{V}$. Applying \S\ref{app:A1} yields $Y_i, S_i$, a geometrically integral parameter space $T$ recording $(b_i, Y_i)$, and a family $\mathcal{Y} \subset \mathcal{V} \times_S T \to T$ (pulled back from the relative Hilbert scheme, hence flat) with geometrically integral fibers after shrinking $T$. Retaining only the component dominating $T$ (and likewise for fibered powers below), the induced morphism $\mathcal{Y} \to \mathcal{V}$ is dominant, since otherwise the closure of its image would be a fixed proper $\QQ$-closed subset violated for large $i$.
+
+We first check that the geometric generic fiber of $\mathcal{Y} \to T$ is also of general type. Over the geometric generic point of $S$, choose an irreducible parameter component $B_0$ whose incidence family $\mathcal{Y}_{B_0} \to V$ dominates the general-type fiber $V$. At a general smooth point $p = (v, b) \in \mathcal{Y}_{B_0}$ (with $b$ chosen inside the dense open locus of $B_0$ over which a resolution of the generic fiber of $\mathcal{Y}_{B_0} \to B_0$ spreads out to a smooth projective family), the differential to $V$ is surjective while its restriction along the fiber $Y_b$ is injective; hence the kernel of $d\pi_V$ injects into $T_b B_0$. Cutting $B_0$ by a general linear section $C$ of dimension $\dim V - m$ through $b$ whose tangent space complements that kernel image makes $d(\pi_V|_{\mathcal{Y}_C})_p$ an isomorphism. Thus the irreducible component $W_0$ of $\mathcal{Y}_C$ through $p$ dominates $V$ and is generically finite over $V$; moreover, since $\mathcal{Y} \to T$ is flat with geometrically integral fibers, $W_0$ coincides with $\mathcal{Y}_C$ over a dense open subset of $C$.
+
+Choose a smooth projective model $\widetilde{W}_0$ of $W_0$ resolving the rational maps to a smooth projective model of $V$ and to a smooth projective compactification $\overline{C}$ of $C$. By the ramification formula for generically finite dominant morphisms, $K_{\widetilde{W}_0}$ is big; restricting a decomposition $m K_{\widetilde{W}_0} \sim \text{ample} + \text{effective}$ to a general smooth fiber of $\widetilde{W}_0 \to \overline{C}$ (which is connected and birational to $Y_c$) and applying adjunction shows that $Y_c$ is of general type. By invariance of plurigenera on the spread-out smooth projective resolution family (or directly when $\dim C = 0$), the geometric generic fiber of $\mathcal{Y} \to T$ is of general type.
+
+Spreading out a generic fiber resolution of $\mathcal{Y} \to T$ over a shrunk $T$ gives a smooth projective family of varieties of general type. By Abramovich's fibered power theorem~\cite[Theorem~0.1]{Abr97}, for some fixed $h \ge 1$ the dominating component of $\mathcal{Y}_T^h$ over $\CC$ admits a dominant rational map to a positive-dimensional variety of general type. By the universal property of the Lang map~\cite[Theorem~1.1]{Abr95}, the $\QQ$-defined Lang quotient of $\mathcal{Y}_T^h$ also has positive dimension; a smooth projective model of it is geometrically integral and of general type, so its rational points are not Zariski dense by weak Bombieri--Lang. Consequently $(\mathcal{Y}_T^h)(\QQ)$ is not Zariski dense in $\mathcal{Y}_T^h$. Over an affine open subset of $T$, choose a block-multihomogeneous equation vanishing on $(\mathcal{Y}_T^h)(\QQ)$ that is not identically zero on $\mathcal{Y}_T^h$. For all sufficiently large $i$, its specialization at $t_i$ has bounded degree, does not vanish identically on $Y_i^h$, yet vanishes on $S_i^h$, contradicting \eqref{eq:prod-slice}.
+\end{proof}
+
+\subsection{Products of cones and general hyperplane slices}\label{app:A3}
+
+Let $Y \subset \PP^{N-1}$ be geometrically integral of dimension $m \ge 1$ with a smooth projective resolution $\widetilde{Y} \to Y$ on which $K_{\widetilde{Y}} + a H$ is pseudoeffective for an integer $a \ge 1$. Let $C(Y) \subset \AAf^N$ be its affine cone. Following \cite[Lemma~B.1]{CD}, for any positive integer $h$ such that
+\[
+l = ha + 2 < h(m + 1),
+\]
+we verify that intersecting the projective closure of $C(Y)^h \subset \AAf^{hN}$ with $l$ general hyperplanes yields a variety of general type.
+
+Indeed, this projective closure is the projective cone over $J = \PP(C(Y)^h) \subset \PP^{hN-1}$; the first general hyperplane misses the cone vertex and cuts out a copy of $J$. Letting $H_i, K_i$ denote the pullbacks of $H, K_{\widetilde{Y}}$ from the $i$-th factor of $\widetilde{Y}^h$, form the projective bundle (in the subspace/lines convention)
+\[
+P = \PP_{\widetilde{Y}^h}\!\left(\bigoplus_{i=1}^h \OO(-H_i)\right), \qquad L = \OO_P(1).
+\]
+Then $P$ maps birationally onto $J$, so $L$ is big and basepoint-free, and projecting the tautological subbundle $\OO_P(-1)$ onto the $i$-th summand produces a nonzero global section of $L - H_i$. By the canonical bundle formula for projective bundles,
+\begin{align*}
+K_P &= \sum_{i=1}^h (K_i + H_i) - hL, \\
+K_P + haL &= \sum_{i=1}^h (K_i + aH_i) + (a - 1)\sum_{i=1}^h (L - H_i).
+\end{align*}
+Since $a \ge 1$, the right-hand side is pseudoeffective, so $K_P + (l - 1)L = (K_P + haL) + L$ is big. Intersecting $P$ with the pullbacks of $l - 1$ general hyperplanes yields, by Bertini's theorem, a smooth irreducible variety of dimension $h(m + 1) - l > 0$ birational to the $l$-hyperplane slice of $\overline{C(Y)^h}$; by adjunction, its canonical class is the restriction of the big class $K_P + (l - 1)L$, hence big.
+
+\subsection{From slices to rational points and all integer vectors}\label{app:A4}
+
+Set $a = s - 1 \ge 1$, and define the multiplicative height $\htop([v])$ on $\PP^{2s-1}(\QQ)$ as $\|v\|_\infty$ for a primitive integer representative $v \in \ZZ^{2s}$. Suppose $N_U(B) = \#\{x \in U(\QQ) : \htop(x) \le B\}$ does not satisfy $O(B^{a+\epsilon})$. Then there exist $B_i \to \infty$ and finite subsets $A_i \subset U(\QQ)$ of height $\le B_i$ with $|A_i|/B_i^{a+\epsilon} \to \infty$. Applying \S\ref{app:A1} with $D_i = X$ produces $Y_i, S_i$ and a parameter space $T$ whose geometric generic fiber $Y$ meets $U$. Embedding $\overline{K(T)} \hookrightarrow \CC$, Theorem~\ref{thm:geom} and flat base change give $H^0(\widetilde{Y}, K_{\widetilde{Y}} + aH) \ne 0$.
+
+Any projective variety of dimension $m$ and bounded degree contains $O(B^{m+1})$ rational points of height $\le B$ (by inductively slicing each positive-dimensional component of its affine cone along a nonconstant coordinate in $[-B, B]$ and applying Bézout's theorem). Hence $m + 1 > a + \epsilon$. Fix an integer $h \ge 1$ with $2/h < \epsilon$, and put $l = ha + 2$. Then
+\[
+h(m + 1) > h(a + \epsilon) > ha + 2 = l,
+\]
+verifying the dimension condition of \S\ref{app:A3}. For a general affine linear slice
+\[
+M v = z, \qquad M \in \Mat_{l \times 2sh}, \quad z \in \AAf^l
+\]
+of $C(Y_t)^h$, \S\ref{app:A3} shows that its projective closure is positive-dimensional, geometrically integral, and of general type. Because the Bertini and big-divisor conditions spread out over a dense Zariski open subset of $T \times \Mat_{l \times 2sh} \times \AAf^l$ and $\ZZ^{l \times 2sh}$ is Zariski dense in $\Mat_{l \times 2sh}$, we may fix an \emph{integer} matrix $M \in \Mat_{l \times 2sh}(\ZZ)$ for which this holds at general $(t, z) \in T \times \AAf^l$ (and in particular $v \mapsto Mv$ dominates $\AAf^l$ on a general cone product).
+
+Applying \S\ref{app:A2} to this family of projective slices over $T \times \AAf^l$ (shrinking the base and retaining only the dominating component, which is birational to the graph of $(t, v) \mapsto (t, Mv)$ on the cone product family), we obtain a fixed dense open subset of the cone product family on which every rational fiber over $(t, z)$ has $O(1)$ rational points. Shrinking to a principal open set on an affine open of $T$ (after absorbing the preimage of any excluded base closed set), we obtain a polynomial $Q(t, v)$ of fixed degree $D$ in $v$, not identically zero on the generic cone product, whose non-vanishing locus lies in that open set. Writing $Q_i = Q(t_i, \cdot)$, for all sufficiently large $i$ and every $R \ge 1$ we have
+\begin{equation}\label{eq:cone-bound}
+\#\{v \in C(Y_i)^h \cap \ZZ^{2sh} : \|v\|_\infty \le R,\ Q_i(v) \ne 0\} \ll R^l,
+\end{equation}
+since $z = Mv \in \ZZ^l$ takes $O(R^l)$ values and each fiber contributes $O(1)$ points uniformly in $i, z$.
+
+Extract a block-multihomogeneous component $G_i$ of $Q_i$ that does not vanish identically on $C(Y_i)^h$. For each tuple in $S_i^h$ where $G_i \ne 0$, choose primitive integer representatives $v_1, \ldots, v_h$ with $\|v_j\|_\infty \le B_i$. The polynomial $(\lambda_1, \ldots, \lambda_h) \mapsto Q_i(\lambda_1 v_1, \ldots, \lambda_h v_h)$ has degree $\le D$ in each $\lambda_j$ and has a nonzero coefficient $G_i(v_1, \ldots, v_h) \ne 0$, so it cannot vanish on $\{1, \ldots, D + 1\}^h$. Choosing $(\lambda_1, \ldots, \lambda_h) \in \{1, \ldots, D + 1\}^h$ where it is nonzero produces an integer vector in \eqref{eq:cone-bound} with $R = (D + 1) B_i$, injectively on projective tuples in $S_i^h$. Since the remaining tuples with $G_i = 0$ form a negligible $o(|S_i|^h)$ fraction by \eqref{eq:prod-slice}, we conclude that
+\[
+(1 - o(1)) |S_i|^h \ll B_i^l \quad\Longrightarrow\quad |S_i| \ll B_i^{a + 2/h},
+\]
+contradicting $|S_i| \gg |A_i|$ and $2/h < \epsilon$. Thus $N_U(B) \ll B^{a+\epsilon}$.
+
+Finally, every point in $U(\QQ)$ has two opposite primitive integer representatives. Grouping all nonzero integer vectors $v \in \ZZ^{2s}$ with $\|v\|_\infty \le B$ and $[v] \in U$ by $d = \gcd(v_1, \ldots, v_{2s})$ gives at most
+\[
+2 \sum_{1 \le d \le B} N_U(B/d) \ll B^{a+\epsilon} \sum_{d \ge 1} d^{-(a+\epsilon)} \ll B^{a+\epsilon},
+\]
+where the series converges even for $s = 2$ since $a + \epsilon = 1 + \epsilon > 1$. This establishes \eqref{eq:CD} for our fixed pair $(X, U)$ directly from weak Bombieri--Lang over $\QQ$.
+
+\begin{thebibliography}{11}
+
+\bibitem{Pierce}
+L.~B.~Pierce, \emph{On discrete fractional integral operators and mean values of Weyl sums}, Bull.\ Lond.\ Math.\ Soc.\ \textbf{43} (2011), 597--612, \S5.1, eqs.~(5.3)--(5.4).
+
+\bibitem{CD}
+S.~Chow and R.~Dietmann, \emph{Birch's theorem in fewer variables}, Hexagon preprint \href{https://hexagonmath.org/2612.01280v3}{2612.01280v3} (December 21, 2026), p.~2, \S1.5 Theorem~1.6, Appendices~A and~B.
+
+\bibitem{OAI}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, OpenAI Math Release preprint (December 11, 2026), \href{https://github.com/openai/math/tree/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026}{\texttt{github.com/openai/math}} (Family~383), Theorem~A and Theorem~C(i).
+
+\bibitem{DW-diag}
+M.~Davidson and T.~D.~Wooley, \emph{Bombieri--Lang and the main conjecture for systems of diagonal equations}, Hexagon preprint \href{https://hexagonmath.org/pdf/2612.01303v1}{2612.01303v1} (2026), Theorem~1.2 and p.~3.
+
+\bibitem{DW-Kstar}
+M.~Davidson and T.~D.~Wooley, \emph{Bombieri--Lang, Hypothesis K* and Waring's problem}, Hexagon preprint \href{https://hexagonmath.org/pdf/2612.01182v2}{2612.01182v2} (2026), \S2, Proposition~2.1 and Lemmas~2.2--2.3.
+
+\bibitem{DW-Fujita}
+M.~Davidson and T.~D.~Wooley, \emph{Fujita invariants of subvarieties of hypersurfaces}, Hexagon preprint \href{https://hexagonmath.org/pdf/2612.02186v2}{2612.02186v2} (2026), Lemma~2.1, Proposition~3.1, Lemmas~4.1--4.2, Remark~4.3.
+
+\bibitem{Abr97}
+D.~Abramovich, \emph{A high fibered power of a family of varieties of general type dominates a variety of general type}, Invent.\ Math.\ \textbf{128} (1997), 481--494 (\href{https://arxiv.org/pdf/alg-geom/9604024}{arXiv:alg-geom/9604024}), Theorem~0.1.
+
+\bibitem{Abr95}
+D.~Abramovich, \emph{Lang maps and Harris's conjecture}, preprint (\href{https://arxiv.org/pdf/alg-geom/9512015}{arXiv:alg-geom/9512015}), Theorem~1.1.
+
+\bibitem{Sengupta}
+A.~K.~Sengupta, \emph{Manin's conjecture and the Fujita invariant of finite covers}, preprint (\href{https://arxiv.org/pdf/1712.07780}{arXiv:1712.07780}), Proposition~2.7.
+
+\bibitem{Sutherland}
+A.~V.~Sutherland, \emph{Formal verification record for Vojta's conjecture and strong Bombieri--Lang}, \url{https://math.mit.edu/~drew/vojta/} (see also \texttt{TruncatedVojta.lean}).
+
+\bibitem{LeanRepo}
+H.~Zhou, \emph{Companion Lean~4 + Mathlib formalization for the Waring paucity proof scheme}, \url{https://github.com/skyvegetable666/waring-paucity-lean} (2026).
+
+\end{thebibliography}
+
+\end{document}

@@ -389,7 +389,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
         rw [this, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_fin]
         have : 0 < s := Fin.pos i
         omega
-      omega
+      exact lt_of_le_of_lt (h1.trans h2) h3
     rw [← h_eq_span, hfin_X] at hfin_lt
     omega
   let σ : Equiv.Perm (Fin s) :=

@@ -120,7 +120,8 @@ theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
   simp only [Finset.mul_sum, MvPolynomial.coeff_sum]
   have hterm : ∀ u v : Fin s,
       (C (c u) * X u * (C (c v) * X v)).coeff (Finsupp.single a 1 + Finsupp.single b 1) =
-      if (u = a ∧ v = b) ∨ (u = b ∧ v = a) then c u * c v else 0 := by
+      (if u = a ∧ v = b then c a * c b else 0) +
+      (if u = b ∧ v = a then c b * c a else 0) := by
     intro u v
     have hmul : C (c u) * X u * (C (c v) * X v) =
         monomial (Finsupp.single u 1 + Finsupp.single v 1) (c u * c v) := by
@@ -146,16 +147,21 @@ theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
       · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
         · rfl
         · exact add_comm _ _
-    simp [hiff]
-  simp only [hterm]
-  rw [Finset.sum_eq_add a b hab]
-  · simp [hab, hab.symm]
-    ring
-  · intro u _ hua hub
-    refine Finset.sum_eq_zero fun v _ => ?_
-    simp [hua, hub]
-  · intro h; exact absurd (Finset.mem_univ a) h
-  · intro h; exact absurd (Finset.mem_univ b) h
+    rw [ite_congr (propext hiff) (fun _ => rfl) (fun _ => rfl)]
+    by_cases h1 : u = a ∧ v = b
+    · rcases h1 with ⟨rfl, rfl⟩
+      simp [hab]
+    · by_cases h2 : u = b ∧ v = a
+      · rcases h2 with ⟨rfl, rfl⟩
+        simp [hab.symm]
+      · simp [h1, h2]
+  simp only [hterm, Finset.sum_add_distrib]
+  have hsum1 : (∑ u : Fin s, ∑ v : Fin s, if u = a ∧ v = b then c a * c b else 0) = c a * c b := by
+    simp [ite_and]
+  have hsum2 : (∑ u : Fin s, ∑ v : Fin s, if u = b ∧ v = a then c b * c a else 0) = c b * c a := by
+    simp [ite_and]
+  rw [hsum1, hsum2]
+  ring
 
 /-- Coefficient of `X_a * X_b` (`a ≠ b`) in any `X_i^2` is `0`. -/
 theorem coeff_cross_X_sq {K : Type*} [CommRing K] {s : ℕ}
@@ -286,7 +292,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
   have hfin_L : Module.finrank K S_L ≤ s := by
     calc Module.finrank K S_L
         ≤ Fintype.card (Fin s) :=
-          finrank_span_range_le_card (fun j : Fin s => (linForm (c j)) ^ 2)
+          finrank_span_range_le_card (K := K) (fun j : Fin s => (linForm (c j)) ^ 2)
       _ = s := Fintype.card_fin s
   have h_eq_span : S_X = S_L := by
     have : FiniteDimensional K S_L :=
@@ -300,7 +306,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       exact Submodule.subset_span ⟨j, rfl⟩
     have hcoeff0 : ((linForm (c j)) ^ 2).coeff (Finsupp.single a 1 + Finsupp.single b 1) = 0 := by
       refine Submodule.span_induction ?_ (by simp)
-        (fun _ _ _ _ hx hy => by simp [MvPolynomial.coeff_add, hx, hy])
+        (fun _ _ _ _ hx hy => by simp [hx, hy])
         (fun r _ _ hx => by simp [MvPolynomial.coeff_smul, hx]) hmem
       rintro _ ⟨i, rfl⟩
       exact coeff_cross_X_sq i hab
@@ -332,7 +338,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       have h1 : Module.finrank K S_L ≤ Module.finrank K subSpan :=
         Submodule.finrank_mono hsub
       have h2 : Module.finrank K subSpan ≤ Fintype.card {m : Fin s // m ≠ j} :=
-        finrank_span_range_le_card (fun m : {m : Fin s // m ≠ j} => (linForm (c m.1)) ^ 2)
+        finrank_span_range_le_card (K := K) (fun m : {m : Fin s // m ≠ j} => (linForm (c m.1)) ^ 2)
       have h3 : Fintype.card {m : Fin s // m ≠ j} < s := by
         rw [Fintype.card_subtype]
         have : (Finset.univ.filter (fun m : Fin s => m ≠ j)) = Finset.univ.erase j := by
@@ -374,7 +380,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       have : FiniteDimensional K subSpan :=
         FiniteDimensional.span_of_finite K (Set.finite_range _)
       have h1 := Submodule.finrank_mono hsub
-      have h2 := finrank_span_range_le_card
+      have h2 := finrank_span_range_le_card (K := K)
         (fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2)
       have h3 : Fintype.card {a : Fin s // a ≠ i} < s := by
         rw [Fintype.card_subtype]
@@ -405,11 +411,9 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       constructor
       · intro h; exact (Finsupp.single_left_inj (by omega : k ≠ 0)).mp h
       · rintro rfl; rfl
-    split_ifs with h1 h2
-    · subst h2; rfl
-    · exact absurd (hiff.mp h1) h2
-    · exact absurd (hiff.mpr h2) h1
-    · rfl
+    by_cases hi : i = σ j
+    · subst hi; simp
+    · simp [hi, hiff]
   have hR : ∀ m : Fin s,
       (C (e' m) * (linForm (c m)) ^ k).coeff (Finsupp.single (σ j) k) =
       if m = j then e' j * (c j (f j)) ^ k else 0 := by
@@ -426,11 +430,9 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
         have hfm : f m = σ j := (Finsupp.single_left_inj (by omega : k ≠ 0)).mp h1
         exact σ.injective hfm
       · rintro rfl; rfl
-    split_ifs with h1 h2
-    · subst h2; rfl
-    · exact absurd (hiff.mp h1) h2
-    · exact absurd (hiff.mpr h2) h1
-    · rfl
+    by_cases hm : m = j
+    · subst hm; simp [hiff]
+    · simp [hm, hiff]
   simp [hL, hR] at hcoeff
   exact hcoeff
 

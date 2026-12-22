@@ -1,5 +1,6 @@
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Degrees
+import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
 
@@ -86,11 +87,12 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
       rw [MvPolynomial.degreeOf_le_iff]
       intro s hs
       have hs' : Q.leadingCoeff.coeff s ≠ 0 := MvPolynomial.mem_support_iff.mp hs
-      have hcoeff := MvPolynomial.coeff_coeff_finSuccEquiv (R := K) (n := h) P Q.natDegree s
+      have hcoeff := MvPolynomial.finSuccEquiv_coeff_coeff s P Q.natDegree
       rw [Polynomial.leadingCoeff] at hs'
-      rw [← hcoeff] at hs'
-      have hmem : Finsupp.cons Q.natDegree s ∈ P.support := MvPolynomial.mem_support_iff.mpr hs'
-      have hle := MvPolynomial.degreeOf_le_iff.mp (hdeg j.succ) (Finsupp.cons Q.natDegree s) hmem
+      dsimp only [Q, e] at hs'
+      rw [hcoeff] at hs'
+      have hmem : s.cons Q.natDegree ∈ P.support := MvPolynomial.mem_support_iff.mpr hs'
+      have hle := MvPolynomial.degreeOf_le_iff.mp (hdeg j.succ) (s.cons Q.natDegree) hmem
       simpa [Finsupp.cons_succ] using hle
     -- Apply induction hypothesis to `Q.leadingCoeff` to get `lam_tail : Fin h → ℕ`.
     obtain ⟨lam_tail, hlam_tail, hlc_eval⟩ :=
@@ -116,13 +118,13 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
     · have hcomp : MvPolynomial.eval
           (fun i : Fin (h + 1) => (Fin.cons (α := fun _ => ℕ) lam0 lam_tail i : K)) P =
           q.eval (lam0 : K) := by
-        have h1 := MvPolynomial.eval_eq_eval_mv_eval' (s := K) (n := h)
-          (Fin.cons (α := fun _ => K) (lam0 : K) (fun j => (lam_tail j : K))) P
+        have h1 := MvPolynomial.eval_eq_eval_mv_eval'
+          (fun j : Fin h => (lam_tail j : K)) (lam0 : K) P
         have hfun : (fun i : Fin (h + 1) => (Fin.cons (α := fun _ => ℕ) lam0 lam_tail i : K)) =
-            Fin.cons (α := fun _ => K) (lam0 : K) (fun j => (lam_tail j : K)) := by
+            (Fin.cons (lam0 : K) (fun j : Fin h => (lam_tail j : K)) : Fin (h + 1) → K) := by
           ext i; refine Fin.cases rfl (fun _ => rfl) i
         rw [hfun]
-        simpa [q, Q, e, evTail, Polynomial.eval_map] using h1
+        simpa [q, Q, e, evTail] using h1
       rw [hcomp]
       exact hq_eval
 

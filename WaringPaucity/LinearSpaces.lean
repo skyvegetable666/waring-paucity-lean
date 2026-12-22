@@ -1,3 +1,4 @@
+import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -59,10 +60,9 @@ theorem pderiv_linForm {K : Type*} [CommRing K] {s : ℕ} (c : Fin s → K) (i :
   rw [map_sum]
   have hterm : ∀ a : Fin s, pderiv i (C (c a) * X a) = if a = i then C (c i) else 0 := by
     intro a
-    rw [Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul, pderiv_X]
-    split_ifs with h
-    · subst h; simp
-    · simp
+    by_cases h : a = i
+    · subst h; simp [Derivation.leibniz, pderiv_C, pderiv_X]
+    · simp [h, Derivation.leibniz, pderiv_C, pderiv_X, Pi.single_apply]
   simp [hterm]
 
 /-- Iterated partial derivative of a power of a linear form:
@@ -212,7 +212,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       | zero => rfl
       | succ m ih =>
         rw [Function.iterate_succ_apply', ih, map_sum]
-        exact Finset.sum_congr rfl fun a _ => (Function.iterate_succ_apply' _ m (f a)).symm
+        exact Finset.sum_congr rfl fun a _ => (Function.iterate_succ_apply' (pderiv i) m (f a)).symm
     have hiter_C_mul : ∀ (a : K) (p : MvPolynomial (Fin s) K) (m : ℕ),
         (pderiv i)^[m] (C a * p) = C a * (pderiv i)^[m] p := by
       intro a p m
@@ -220,8 +220,9 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       | zero => rfl
       | succ m ih =>
         rw [Function.iterate_succ_apply', ih, Derivation.leibniz, pderiv_C,
-            smul_zero, add_zero, smul_eq_mul, ← Function.iterate_succ_apply']
-    rw [hiter_sum, hiter_sum] at hderiv
+            smul_zero, add_zero, smul_eq_mul, ← Function.iterate_succ_apply' (pderiv i) m p]
+    rw [hiter_sum Finset.univ (fun a : Fin s => C (e a) * (X a : MvPolynomial (Fin s) K) ^ k) (k - 2),
+        hiter_sum Finset.univ (fun j : Fin s => C (e' j) * (linForm (c j)) ^ k) (k - 2)] at hderiv
     simp only [hiter_C_mul] at hderiv
     -- Evaluate LHS using `X a = linForm (Pi.single a 1)`
     have hLHS : ∀ a : Fin s,
@@ -293,7 +294,8 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       _ ≤ (Finset.univ : Finset ι).card := Finset.card_image_le
       _ = Fintype.card ι := Finset.card_univ
   have hfin_L : Module.finrank K S_L ≤ s := by
-    calc Module.finrank K S_L ≤ Fintype.card (Fin s) := hfin_range _
+    calc Module.finrank K S_L
+        ≤ Fintype.card (Fin s) := hfin_range (fun j : Fin s => (linForm (c j)) ^ 2)
       _ = s := Fintype.card_fin s
   have h_eq_span : S_X = S_L := by
     have : FiniteDimensional K S_L :=
@@ -339,7 +341,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       have h1 : Module.finrank K S_L ≤ Module.finrank K subSpan :=
         Submodule.finrank_mono hsub
       have h2 : Module.finrank K subSpan ≤ Fintype.card {m : Fin s // m ≠ j} :=
-        hfin_range _
+        hfin_range (fun m : {m : Fin s // m ≠ j} => (linForm (c m.1)) ^ 2)
       have h3 : Fintype.card {m : Fin s // m ≠ j} < s := by
         rw [Fintype.card_subtype]
         have : (Finset.univ.filter (fun m : Fin s => m ≠ j)) = Finset.univ.erase j := by

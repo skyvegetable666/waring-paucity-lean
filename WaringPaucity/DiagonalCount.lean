@@ -44,7 +44,8 @@ theorem diag_card_ge_factorial_mul_inj (s k B : ℕ) :
     have h2 : p₁.2 ∘ p₁.1 = p₂.2 ∘ p₂.1 := congr_arg Prod.snd heq
     rw [h1] at h2
     have hperm : p₁.1 = p₂.1 := by
-      ext i
+      apply Equiv.ext
+      intro i
       exact hp₂ (congr_fun h2 i)
     exact Prod.ext hperm h1
   calc Nat.factorial s * (injTuples s B).card
@@ -73,7 +74,7 @@ theorem diag_card_le_factorial_mul_pow (s k B : ℕ) :
     rw [Finset.mem_image]
     refine ⟨(σ, q.1), Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, ?_⟩
     dsimp only [f]
-    apply Prod.ext rfl
+    refine Prod.ext rfl ?_
     funext i
     have hi := hσ i
     unfold boxTuple at hi
@@ -201,9 +202,11 @@ theorem primitive_to_all_sum_bound {a : ℕ} (ha : 1 ≤ a) {ε C : ℝ}
       intro d hd
       rw [Finset.mem_Icc] at hd
       have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-      have h1 := hN ((B : ℝ) / (d : ℝ)) (div_pos hB_pos hd_pos)
-      rw [Real.div_rpow (le_of_lt hB_pos) (le_of_lt hd_pos), div_eq_mul_inv] at h1
-      simpa [mul_assoc] using h1
+      calc N ((B : ℝ) / (d : ℝ))
+          ≤ C * ((B : ℝ) / (d : ℝ)) ^ ((a : ℝ) + ε) :=
+            hN ((B : ℝ) / (d : ℝ)) (div_pos hB_pos hd_pos)
+        _ = C * (B : ℝ) ^ ((a : ℝ) + ε) * ((d : ℝ) ^ ((a : ℝ) + ε))⁻¹ := by
+            rw [Real.div_rpow (le_of_lt hB_pos) (le_of_lt hd_pos), div_eq_mul_inv, mul_assoc]
     have hfin : ∑ d ∈ Finset.Icc 1 B, N ((B : ℝ) / (d : ℝ)) ≤
         C * (B : ℝ) ^ ((a : ℝ) + ε) * ∑ d ∈ Finset.Icc 1 B, ((d : ℝ) ^ ((a : ℝ) + ε))⁻¹ := by
       rw [Finset.mul_sum]

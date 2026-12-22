@@ -1,0 +1,16 @@
+name = "waring_paucity"
+version = "0.1.0"
+keywords = ["math", "number-theory", "algebraic-geometry", "waring"]
+defaultTargets = ["WaringPaucity"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "WaringPaucity"

@@ -37,14 +37,14 @@ theorem smooth_diagForm {K : Type*} [Field K] [CharZero K] {s k : ℕ} (hk : 1 �
     by_cases hk1 : k - 1 = 0
     · rw [hk1, pow_zero] at h1
       exact absurd h1 one_ne_zero
-    · exact pow_eq_zero h1
+    · exact eq_zero_of_pow_eq_zero h1
   · funext i
     have h0 : (k : K) * (y i) ^ (k - 1) = 0 := neg_eq_zero.mp (hy i)
     have h1 := (mul_eq_zero.mp h0).resolve_left hk0
     by_cases hk1 : k - 1 = 0
     · rw [hk1, pow_zero] at h1
       exact absurd h1 one_ne_zero
-    · exact pow_eq_zero h1
+    · exact eq_zero_of_pow_eq_zero h1
 
 /-! ### 2. Linear forms and `(k - 2)`-th partial derivatives -/
 
@@ -59,7 +59,7 @@ theorem pderiv_linForm {K : Type*} [CommRing K] {s : ℕ} (c : Fin s → K) (i :
   rw [map_sum]
   have hterm : ∀ a : Fin s, pderiv i (C (c a) * X a) = if a = i then C (c i) else 0 := by
     intro a
-    rw [Derivation.leibniz, pderiv_C, zero_mul, zero_add, pderiv_X]
+    rw [Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul, pderiv_X]
     split_ifs with h
     · subst h; simp
     · simp
@@ -75,15 +75,15 @@ theorem pderiv_iter_linForm_pow {K : Type*} [CommRing K] {s : ℕ}
   | 0, _ => by simp
   | m + 1, hm => by
     rw [Function.iterate_succ_apply', pderiv_iter_linForm_pow c i k m (by omega)]
-    rw [Derivation.leibniz, pderiv_C, zero_mul, zero_add]
-    rw [Derivation.leibniz_pow, pderiv_linForm]
+    rw [Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul]
+    rw [Derivation.leibniz_pow, pderiv_linForm, smul_eq_mul]
     have hsub : k - m - 1 = k - (m + 1) := by omega
     rw [hsub]
     have hdesc : Nat.descFactorial k (m + 1) = (k - m) * Nat.descFactorial k m :=
       Nat.descFactorial_succ k m
     rw [hdesc]
     push_cast
-    rw [pow_succ, ← map_mul, ← map_mul]
+    rw [pow_succ]
     simp only [map_mul, map_natCast]
     ring
 
@@ -92,10 +92,11 @@ theorem linearIndependent_X_sq {K : Type*} [Field K] (s : ℕ) :
     LinearIndependent K (fun i : Fin s => (X i : MvPolynomial (Fin s) K) ^ 2) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg i
-  have hcoeff := congr_arg (coeff (Finsupp.single i 2)) hg
+  have hcoeff := congr_arg (MvPolynomial.coeff (Finsupp.single i 2)) hg
   simp only [map_zero, map_sum, coeff_smul, smul_eq_mul] at hcoeff
   have hsingle : ∀ a : Fin s,
-      coeff (Finsupp.single i 2) ((X a : MvPolynomial (Fin s) K) ^ 2) = if a = i then 1 else 0 := by
+      MvPolynomial.coeff (Finsupp.single i 2) ((X a : MvPolynomial (Fin s) K) ^ 2) =
+      if a = i then 1 else 0 := by
     intro a
     rw [show (X a : MvPolynomial (Fin s) K) ^ 2 = monomial (Finsupp.single a 2) 1 by
       rw [X, monomial_pow, one_pow, smul_eq_mul, mul_one]]
@@ -116,11 +117,12 @@ theorem linearIndependent_X_sq {K : Type*} [Field K] (s : ℕ) :
 /-- Coefficient of `X_a * X_b` (`a ≠ b`) in `(linForm c)^2` is `2 * c a * c b`. -/
 theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
     (c : Fin s → K) {a b : Fin s} (hab : a ≠ b) :
-    coeff (Finsupp.single a 1 + Finsupp.single b 1) ((linForm c) ^ 2) = 2 * c a * c b := by
+    MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1) ((linForm c) ^ 2) =
+      2 * c a * c b := by
   rw [sq, linForm, Finset.sum_mul]
   simp only [Finset.mul_sum, map_sum]
   have hterm : ∀ u v : Fin s,
-      coeff (Finsupp.single a 1 + Finsupp.single b 1)
+      MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
         (C (c u) * X u * (C (c v) * X v)) =
       if (u = a ∧ v = b) ∨ (u = b ∧ v = a) then c u * c v else 0 := by
     intro u v
@@ -168,7 +170,8 @@ theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
 /-- Coefficient of `X_a * X_b` (`a ≠ b`) in any `X_i^2` is `0`. -/
 theorem coeff_cross_X_sq {K : Type*} [CommRing K] {s : ℕ}
     (i : Fin s) {a b : Fin s} (hab : a ≠ b) :
-    coeff (Finsupp.single a 1 + Finsupp.single b 1) ((X i : MvPolynomial (Fin s) K) ^ 2) = 0 := by
+    MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
+      ((X i : MvPolynomial (Fin s) K) ^ 2) = 0 := by
   rw [show (X i : MvPolynomial (Fin s) K) ^ 2 = monomial (Finsupp.single i 2) 1 by
     rw [X, monomial_pow, one_pow, smul_eq_mul, mul_one]]
   rw [coeff_monomial, if_neg]
@@ -207,15 +210,17 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       intro ι t f m
       induction m with
       | zero => rfl
-      | succ m ih => rw [Function.iterate_succ_apply', ih, map_sum]; rfl
+      | succ m ih =>
+        rw [Function.iterate_succ_apply', ih, map_sum]
+        exact Finset.sum_congr rfl fun a _ => (Function.iterate_succ_apply' _ m (f a)).symm
     have hiter_C_mul : ∀ (a : K) (p : MvPolynomial (Fin s) K) (m : ℕ),
         (pderiv i)^[m] (C a * p) = C a * (pderiv i)^[m] p := by
       intro a p m
       induction m with
       | zero => rfl
       | succ m ih =>
-        rw [Function.iterate_succ_apply', ih, Derivation.leibniz, pderiv_C, zero_mul, zero_add]
-        rfl
+        rw [Function.iterate_succ_apply', ih, Derivation.leibniz, pderiv_C,
+            smul_zero, add_zero, smul_eq_mul, ← Function.iterate_succ_apply']
     rw [hiter_sum, hiter_sum] at hderiv
     simp only [hiter_C_mul] at hderiv
     -- Evaluate LHS using `X a = linForm (Pi.single a 1)`
@@ -277,11 +282,21 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
   have hle : S_X ≤ S_L := Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hX_in_L i)
   have hfin_X : Module.finrank K S_X = s := by
     rw [finrank_span_eq_card (linearIndependent_X_sq s), Fintype.card_fin]
+  -- Helper: `finrank (span (range v)) ≤ Fintype.card ι`
+  have hfin_range : ∀ {ι : Type*} [Fintype ι] (v : ι → MvPolynomial (Fin s) K),
+      Module.finrank K (Submodule.span K (Set.range v)) ≤ Fintype.card ι := by
+    intro ι _ v
+    classical
+    calc Module.finrank K (Submodule.span K (Set.range v))
+        ≤ (Set.range v).toFinset.card := finrank_span_le_card (Set.range v)
+      _ = (Finset.univ.image v).card := by simp [Set.toFinset_range]
+      _ ≤ (Finset.univ : Finset ι).card := Finset.card_image_le
+      _ = Fintype.card ι := Finset.card_univ
   have hfin_L : Module.finrank K S_L ≤ s := by
-    calc Module.finrank K S_L ≤ Fintype.card (Fin s) := finrank_span_le_card _
+    calc Module.finrank K S_L ≤ Fintype.card (Fin s) := hfin_range _
       _ = s := Fintype.card_fin s
   have h_eq_span : S_X = S_L := by
-    haveI : FiniteDimensional K S_L :=
+    have : FiniteDimensional K S_L :=
       FiniteDimensional.span_of_finite K (Set.finite_range _)
     exact Submodule.eq_of_le_of_finrank_le hle (by omega)
   -- Step 3: Each `L_j^2 ∈ S_X`, so `c j a * c j b = 0` for all `a ≠ b`.
@@ -290,7 +305,8 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
     have hmem : (linForm (c j)) ^ 2 ∈ S_X := by
       rw [h_eq_span]
       exact Submodule.subset_span ⟨j, rfl⟩
-    have hcoeff0 : coeff (Finsupp.single a 1 + Finsupp.single b 1) ((linForm (c j)) ^ 2) = 0 := by
+    have hcoeff0 : MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
+        ((linForm (c j)) ^ 2) = 0 := by
       refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ hx hy => by simp [hx, hy])
         (fun r _ _ hx => by simp [hx]) hmem
       rintro _ ⟨i, rfl⟩
@@ -303,38 +319,32 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
   have hnonzero : ∀ j : Fin s, ∃ a : Fin s, c j a ≠ 0 := by
     intro j
     by_contra h0
-    push_neg at h0
+    push Not at h0
     have hLj0 : (linForm (c j)) ^ 2 = 0 := by
       have : linForm (c j) = 0 := by unfold linForm; simp [h0]
       simp [this]
     -- Then `S_L` is spanned by the remaining `s - 1` elements, contradicting `finrank S_L = s`.
-    have hsub : S_L ≤ Submodule.span K ((fun m : Fin s => (linForm (c m)) ^ 2) '' {m | m ≠ j}) := by
+    let subSpan := Submodule.span K
+      (Set.range (fun m : {m : Fin s // m ≠ j} => (linForm (c m.1)) ^ 2))
+    have hsub : S_L ≤ subSpan := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨m, rfl⟩
+      dsimp only
       by_cases hmj : m = j
       · subst hmj; rw [hLj0]; exact Submodule.zero_mem _
-      · exact Submodule.subset_span ⟨m, hmj, rfl⟩
+      · exact Submodule.subset_span ⟨⟨m, hmj⟩, rfl⟩
     have hcard_lt : Module.finrank K S_L < s := by
-      haveI : FiniteDimensional K
-          (Submodule.span K ((fun m : Fin s => (linForm (c m)) ^ 2) '' {m | m ≠ j})) :=
-        FiniteDimensional.span_of_finite K ((Set.toFinite _).image _)
-      have h1 : Module.finrank K S_L ≤
-          Module.finrank K (Submodule.span K
-            ((fun m : Fin s => (linForm (c m)) ^ 2) '' {m | m ≠ j})) :=
+      have : FiniteDimensional K subSpan :=
+        FiniteDimensional.span_of_finite K (Set.finite_range _)
+      have h1 : Module.finrank K S_L ≤ Module.finrank K subSpan :=
         Submodule.finrank_mono hsub
-      have h2 : Module.finrank K (Submodule.span K
-            ((fun m : Fin s => (linForm (c m)) ^ 2) '' {m | m ≠ j})) ≤
-          (Finset.univ.erase j).card := by
-        have hset : ((fun m : Fin s => (linForm (c m)) ^ 2) '' {m | m ≠ j}) =
-            Set.range (fun m : {m : Fin s // m ≠ j} => (linForm (c m.1)) ^ 2) := by
-          ext x; simp
-        rw [hset]
-        calc Module.finrank K _ ≤ Fintype.card {m : Fin s // m ≠ j} := finrank_span_le_card _
-          _ = (Finset.univ.erase j).card := by
-            rw [Fintype.card_subtype, Finset.card_erase_of_mem (Finset.mem_univ j)]
-            simp [Finset.filter_ne']
-      have h3 : (Finset.univ.erase j).card < s := by
-        rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_fin]
+      have h2 : Module.finrank K subSpan ≤ Fintype.card {m : Fin s // m ≠ j} :=
+        hfin_range _
+      have h3 : Fintype.card {m : Fin s // m ≠ j} < s := by
+        rw [Fintype.card_subtype]
+        have : (Finset.univ.filter (fun m : Fin s => m ≠ j)) = Finset.univ.erase j := by
+          ext m; simp [and_comm]
+        rw [this, Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_fin]
         have : 0 < s := Fin.pos j
         omega
       omega
@@ -355,23 +365,23 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
   have hf_surj : Function.Surjective f := by
     intro i
     by_contra hi
-    push_neg at hi
-    have hsub : S_L ≤ Submodule.span K
-        (Set.range (fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2)) := by
+    push Not at hi
+    let subSpan := Submodule.span K
+      (Set.range (fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2))
+    have hsub : S_L ≤ subSpan := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨j, rfl⟩
+      dsimp only
       rw [hlin_eq j, mul_pow, ← map_pow]
       have : C (c j (f j) ^ 2) * (X (f j)) ^ 2 = (c j (f j) ^ 2) • ((X (f j)) ^ 2) := by
         rw [Algebra.smul_def]; rfl
       rw [this]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨f j, hi j⟩, rfl⟩)
     have hfin_lt : Module.finrank K S_L < s := by
-      haveI : FiniteDimensional K (Submodule.span K
-          (Set.range (fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2))) :=
+      have : FiniteDimensional K subSpan :=
         FiniteDimensional.span_of_finite K (Set.finite_range _)
       have h1 := Submodule.finrank_mono hsub
-      have h2 := finrank_span_le_card
-        (R := K) (v := fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2)
+      have h2 := hfin_range (fun a : {a : Fin s // a ≠ i} => (X a.1 : MvPolynomial (Fin s) K) ^ 2)
       have h3 : Fintype.card {a : Fin s // a ≠ i} < s := by
         rw [Fintype.card_subtype]
         have : (Finset.univ.filter (fun a : Fin s => a ≠ i)) = Finset.univ.erase i := by
@@ -382,15 +392,15 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
       omega
     rw [← h_eq_span, hfin_X] at hfin_lt
     omega
-  let σ : Equiv.Perm (Fin s) := Equiv.ofBijective f (Finite.injective_iff_surjective.mpr hf_surj |>.imp_left id |> fun _ =>
-    ⟨(Finite.injective_iff_surjective (f := f)).mpr hf_surj, hf_surj⟩)
+  let σ : Equiv.Perm (Fin s) :=
+    Equiv.ofBijective f ⟨(Finite.injective_iff_surjective (f := f)).mpr hf_surj, hf_surj⟩
   refine ⟨σ, fun j => c j (f j), hlin_eq, ?_⟩
   -- Step 5: Match coefficients of `X_{σ(j)}^k` in `hEq`.
   intro j
-  have hcoeff := congr_arg (coeff (Finsupp.single (σ j) k)) hEq
+  have hcoeff := congr_arg (MvPolynomial.coeff (Finsupp.single (σ j) k)) hEq
   simp only [map_sum] at hcoeff
   have hL : ∀ i : Fin s,
-      coeff (Finsupp.single (σ j) k) (C (e i) * (X i : MvPolynomial (Fin s) K) ^ k) =
+      MvPolynomial.coeff (Finsupp.single (σ j) k) (C (e i) * (X i : MvPolynomial (Fin s) K) ^ k) =
       if i = σ j then e (σ j) else 0 := by
     intro i
     rw [show C (e i) * (X i : MvPolynomial (Fin s) K) ^ k = monomial (Finsupp.single i k) (e i) by
@@ -407,7 +417,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
     · exfalso; subst h2; exact h1 rfl
     · rfl
   have hR : ∀ m : Fin s,
-      coeff (Finsupp.single (σ j) k) (C (e' m) * (linForm (c m)) ^ k) =
+      MvPolynomial.coeff (Finsupp.single (σ j) k) (C (e' m) * (linForm (c m)) ^ k) =
       if m = j then e' j * (c j (f j)) ^ k else 0 := by
     intro m
     rw [hlin_eq m, mul_pow, ← map_pow, ← mul_assoc, ← map_mul]

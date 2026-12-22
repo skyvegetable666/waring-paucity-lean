@@ -21,7 +21,7 @@ theorem slice_dim_lt {m a h : ℕ} {ε : ℝ} (hh : 1 ≤ h)
     (hm : (a : ℝ) + ε < (m : ℝ) + 1) (hε : (2 : ℝ) / (h : ℝ) < ε) :
     h * a + 2 < h * (m + 1) := by
   have hh_pos : (0 : ℝ) < (h : ℝ) := by positivity
-  have h1 : (2 : ℝ) < (h : ℝ) * ε := (div_lt_iff₀ hh_pos).mp hε
+  have h1 : (2 : ℝ) < ε * (h : ℝ) := (div_lt_iff₀ hh_pos).mp hε
   have h2 : (h : ℝ) * (a : ℝ) + (h : ℝ) * ε < (h : ℝ) * ((m : ℝ) + 1) := by
     have := mul_lt_mul_of_pos_left hm hh_pos
     linarith
@@ -35,15 +35,18 @@ characteristic `0` has a non-root in `{1, ..., D + 1}`. -/
 theorem exists_nat_eval_ne_zero_univar {K : Type*} [CommRing K] [IsDomain K] [CharZero K]
     (p : Polynomial K) (hp : p ≠ 0) (D : ℕ) (hdeg : p.natDegree ≤ D) :
     ∃ n : ℕ, 1 ≤ n ∧ n ≤ D + 1 ∧ p.eval (n : K) ≠ 0 := by
+  classical
   by_contra h
-  push_neg at h
+  push Not at h
   -- The image of `Finset.Icc 1 (D + 1)` in `K` has cardinality `D + 1` and all are roots of `p`.
   let S : Finset K := (Finset.Icc 1 (D + 1)).image (Nat.cast : ℕ → K)
   have hcard : S.card = D + 1 := by
+    dsimp only [S]
     rw [Finset.card_image_of_injective _ Nat.cast_injective]
     simp
   have hsub : S ⊆ p.roots.toFinset := by
     intro x hx
+    dsimp only [S] at hx
     rw [Finset.mem_image] at hx
     rcases hx with ⟨n, hn, rfl⟩
     rw [Finset.mem_Icc] at hn
@@ -67,11 +70,11 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
     intro heval
     apply hP
     rw [MvPolynomial.eq_C_of_isEmpty P]
-    have : MvPolynomial.eval (fun i : Fin 0 => (Fin.elim0 i : K))
-        (MvPolynomial.C (MvPolynomial.constantCoeff P)) = 0 := by
+    have h0 : MvPolynomial.eval (fun i : Fin 0 => (Fin.elim0 i : K))
+        (MvPolynomial.C (P.coeff 0)) = 0 := by
       rwa [← MvPolynomial.eq_C_of_isEmpty P]
-    rw [MvPolynomial.eval_C] at this
-    rw [this, map_zero]
+    rw [MvPolynomial.eval_C] at h0
+    rw [h0, map_zero]
   | h + 1, P, hP, D, hdeg => by
     -- View `P` as a univariate polynomial in variable `0` over `MvPolynomial (Fin h) K`.
     let e := MvPolynomial.finSuccEquiv K h
@@ -106,20 +109,19 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
       rw [Polynomial.coeff_map, ← Polynomial.leadingCoeff] at this
       exact hlc_eval this
     have hq_deg : q.natDegree ≤ D := by
-      calc q.natDegree ≤ Q.natDegree := Polynomial.natDegree_map_le evTail Q
-        _ = P.degreeOf 0 := by
-          exact (MvPolynomial.natDegree_finSuccEquiv P).symm ▸ le_refl _
+      calc q.natDegree ≤ Q.natDegree := Polynomial.natDegree_map_le
+        _ = P.degreeOf 0 := MvPolynomial.natDegree_finSuccEquiv P
         _ ≤ D := hdeg 0
     obtain ⟨lam0, hlam0_lo, hlam0_hi, hq_eval⟩ :=
       exists_nat_eval_ne_zero_univar q hq_ne D hq_deg
     refine ⟨Fin.cons lam0 lam_tail, ?_, ?_⟩
     · intro i
       refine Fin.cases ⟨hlam0_lo, hlam0_hi⟩ hlam_tail i
-    · have hcomp : MvPolynomial.eval (fun i => (Fin.cons lam0 lam_tail i : K)) P =
+    · have hcomp : MvPolynomial.eval (fun i : Fin (h + 1) => ((Fin.cons lam0 lam_tail i : ℕ) : K)) P =
           q.eval (lam0 : K) := by
         have h1 := MvPolynomial.eval_eq_eval_mv_eval' (s := K) (n := h)
           (Fin.cons (lam0 : K) (fun j => (lam_tail j : K))) P
-        have hfun : (fun i => (Fin.cons lam0 lam_tail i : K)) =
+        have hfun : (fun i : Fin (h + 1) => ((Fin.cons lam0 lam_tail i : ℕ) : K)) =
             Fin.cons (lam0 : K) (fun j => (lam_tail j : K)) := by
           ext i; refine Fin.cases rfl (fun _ => rfl) i
         rw [hfun]

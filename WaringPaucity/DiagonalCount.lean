@@ -45,7 +45,7 @@ theorem diag_card_ge_factorial_mul_inj (s k B : ℕ) :
     rw [h1] at h2
     have hperm : p₁.1 = p₂.1 := by
       ext i
-      exact hp₂.2 (congr_fun h2 i)
+      exact hp₂ (congr_fun h2 i)
     exact Prod.ext hperm h1
   calc Nat.factorial s * (injTuples s B).card
       = ((Finset.univ : Finset (Equiv.Perm (Fin s))) ×ˢ injTuples s B).card := by
@@ -72,6 +72,7 @@ theorem diag_card_le_factorial_mul_pow (s k B : ℕ) :
     rcases hq.2 with ⟨σ, hσ⟩
     rw [Finset.mem_image]
     refine ⟨(σ, q.1), Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, ?_⟩
+    dsimp only [f]
     apply Prod.ext rfl
     funext i
     have hi := hσ i
@@ -87,7 +88,7 @@ theorem diag_card_le_factorial_mul_pow (s k B : ℕ) :
             Fintype.card_perm, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
 
 /-- The number of non-injective tuples `Fin s → Fin B` is at most `s^2 * B^(s - 1)`. -/
-theorem non_inj_tuples_card_le (s B : ℕ) (hs : 1 ≤ s) :
+theorem non_inj_tuples_card_le (s B : ℕ) (_hs : 1 ≤ s) :
     ((Finset.univ : Finset (Fin s → Fin B)) \ injTuples s B).card ≤ s ^ 2 * B ^ (s - 1) := by
   -- Every non-injective tuple lies in the union over `i ≠ j` of `{x | x i = x j}`.
   let pairSet : Fin s × Fin s → Finset (Fin s → Fin B) := fun p =>
@@ -98,7 +99,7 @@ theorem non_inj_tuples_card_le (s B : ℕ) (hs : 1 ≤ s) :
     rw [Finset.mem_sdiff, injTuples, Finset.mem_filter] at hx
     have hnot : ¬ Function.Injective x := fun h => hx.2 ⟨Finset.mem_univ _, h⟩
     unfold Function.Injective at hnot
-    push_neg at hnot
+    push Not at hnot
     rcases hnot with ⟨i, j, hij, hne⟩
     rw [Finset.mem_biUnion]
     exact ⟨(i, j), Finset.mem_univ _, by simp [pairSet, hne, hij]⟩
@@ -147,7 +148,8 @@ theorem diag_card_asymptotic (s k B : ℕ) (hs : 1 ≤ s) :
   have hsplit : (injTuples s B).card +
       ((Finset.univ : Finset (Fin s → Fin B)) \ injTuples s B).card = B ^ s := by
     have hsub : injTuples s B ⊆ Finset.univ := Finset.subset_univ _
-    rw [Finset.card_sdiff hsub, Nat.add_sub_of_le (Finset.card_le_card hsub)]
+    rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hsub,
+        Nat.add_sub_of_le (Finset.card_le_card hsub)]
     rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   have hnoninj := non_inj_tuples_card_le s B hs
   have hupper_r : ((diagSolutions s k B).card : ℝ) ≤ (Nat.factorial s : ℝ) * (B : ℝ) ^ s := by
@@ -193,15 +195,15 @@ theorem primitive_to_all_sum_bound {a : ℕ} (ha : 1 ≤ a) {ε C : ℝ}
       tsum_nonneg fun d => by positivity
     positivity
   · intro B hB
-    have hB_pos : (0 : ℝ) < (B : ℝ) := by positivity
+    have hB_pos : (0 : ℝ) < (B : ℝ) := Nat.cast_pos.mpr (by omega)
     have hterm : ∀ d ∈ Finset.Icc 1 B,
         N ((B : ℝ) / (d : ℝ)) ≤ C * (B : ℝ) ^ ((a : ℝ) + ε) * ((d : ℝ) ^ ((a : ℝ) + ε))⁻¹ := by
       intro d hd
       rw [Finset.mem_Icc] at hd
-      have hd_pos : (0 : ℝ) < (d : ℝ) := by positivity
+      have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
       have h1 := hN ((B : ℝ) / (d : ℝ)) (div_pos hB_pos hd_pos)
       rw [Real.div_rpow (le_of_lt hB_pos) (le_of_lt hd_pos), div_eq_mul_inv] at h1
-      linarith
+      simpa [mul_assoc] using h1
     have hfin : ∑ d ∈ Finset.Icc 1 B, N ((B : ℝ) / (d : ℝ)) ≤
         C * (B : ℝ) ^ ((a : ℝ) + ε) * ∑ d ∈ Finset.Icc 1 B, ((d : ℝ) ^ ((a : ℝ) + ε))⁻¹ := by
       rw [Finset.mul_sum]

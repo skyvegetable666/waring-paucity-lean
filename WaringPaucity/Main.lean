@@ -75,7 +75,7 @@ theorem waring_paucity_asymptotic {s k : ℕ} (hs : 2 ≤ s) (_hsk : s < k)
           add_le_add hdiag hE_B
     _ ≤ C_diag * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) +
           C₁ * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) :=
-          add_le_add_right (mul_le_mul_of_nonneg_left hrpow hC_diag) _
+          add_le_add (mul_le_mul_of_nonneg_left hrpow hC_diag) (le_refl _)
     _ = (C_diag + C₁) * (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + ε) := by ring
 
 end WaringPaucity

@@ -25,6 +25,21 @@ jobs:
         run: |
           lake build
 
-      - name: Verify zero sorry and zero custom axioms
+      - name: Verify zero sorry and zero custom axioms (source + kernel)
         run: |
           ! grep -rnE '\bsorry\b|\baxiom\b' WaringPaucity/ WaringPaucity.lean
+          cat << 'EOF' > /tmp/check_axioms.lean
+          import WaringPaucity
+          #print axioms WaringPaucity.smooth_diagForm
+          #print axioms WaringPaucity.classify_maximal_linear_space
+          #print axioms WaringPaucity.all_positive_forces_diagonal
+          #print axioms WaringPaucity.lemma_1_vanishing
+          #print axioms WaringPaucity.high_dim_nonvanishing
+          #print axioms WaringPaucity.diag_card_asymptotic
+          #print axioms WaringPaucity.primitive_to_all_sum_bound
+          #print axioms WaringPaucity.exists_grid_eval_ne_zero
+          #print axioms WaringPaucity.waring_paucity_asymptotic
+          EOF
+          OUT=$(lake env lean /tmp/check_axioms.lean)
+          echo "$OUT"
+          ! echo "$OUT" | grep -q "sorryAx"

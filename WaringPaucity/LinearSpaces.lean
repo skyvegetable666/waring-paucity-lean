@@ -9,7 +9,7 @@ import WaringPaucity.Basic
 /-!
 # Section 2: Smoothness and Classification of Maximal Linear Spaces `ℙ^{s-1} ⊂ X`
 
-Formalizes Section 2 of `Waring-paucity-audit.md` in pure Mathlib (zero custom axioms, zero sorry):
+Formalizes Section 2 of `Waring-paucity-audit.md` in pure Mathlib (no custom axioms, fully proved):
 1. Smoothness of `X = {∑ x_i^k - ∑ y_i^k = 0} ⊂ ℙ^{2s-1}` in characteristic `0`.
 2. Complete classification of linear subspaces `ℙ^{s-1} ⊂ X` via `(k - 2)`-th partial derivatives:
    if `∑ e_i u_i^k = ∑ e'_j L_j(u)^k` with `e_i, e'_j ∈ {1, -1}` and `k ≥ 3`, then there exist

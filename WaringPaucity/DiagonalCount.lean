@@ -6,7 +6,7 @@ import WaringPaucity.Basic
 /-!
 # Sections 1 & 6 (+ Appendix A.4): Diagonal Count & Primitive-to-All Summation
 
-Formalizes in pure Mathlib (zero custom axioms, zero sorry):
+Formalizes in pure Mathlib (no custom axioms, fully proved):
 1. Exact diagonal solution bounds:
    `s! * B^{\underline{s}} ≤ (diagSolutions s k B).card ≤ s! * B^s`
    and `|(diagSolutions s k B).card - s! * B^s| ≤ C_s * B^{s - 1}`.

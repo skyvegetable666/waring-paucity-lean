@@ -78,7 +78,7 @@ theorem diag_card_le_factorial_mul_pow (s k B : ℕ) :
     funext i
     have hi := hσ i
     unfold boxTuple at hi
-    exact Fin.ext (Nat.succ.inj hi)
+    exact Fin.ext (Nat.succ.inj hi.symm)
   calc (diagSolutions s k B).card
       ≤ (((Finset.univ : Finset (Equiv.Perm (Fin s))) ×ˢ
           (Finset.univ : Finset (Fin s → Fin B))).image f).card := Finset.card_le_card hsub

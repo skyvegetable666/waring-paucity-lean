@@ -69,12 +69,9 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
     refine ⟨Fin.elim0, fun i => Fin.elim0 i, ?_⟩
     intro heval
     apply hP
-    rw [MvPolynomial.eq_C_of_isEmpty P]
-    have h0 : MvPolynomial.eval (fun i : Fin 0 => (Fin.elim0 i : K))
-        (MvPolynomial.C (P.coeff 0)) = 0 := by
-      rwa [← MvPolynomial.eq_C_of_isEmpty P]
-    rw [MvPolynomial.eval_C] at h0
-    rw [h0, map_zero]
+    have hP_eq := MvPolynomial.eq_C_of_isEmpty P
+    rw [hP_eq, MvPolynomial.eval_C] at heval
+    rw [hP_eq, heval, map_zero]
   | h + 1, P, hP, D, hdeg => by
     -- View `P` as a univariate polynomial in variable `0` over `MvPolynomial (Fin h) K`.
     let e := MvPolynomial.finSuccEquiv K h
@@ -86,10 +83,9 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
     have hlc_ne : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
     have hlc_deg : ∀ j : Fin h, Q.leadingCoeff.degreeOf j ≤ D := by
       intro j
-      -- Every monomial of `Q.leadingCoeff` comes from a monomial of `P` with degree `≤ D` in `j.succ`.
-      rw [MvPolynomial.degreeOf_def]
-      refine Finset.sup_le fun s hs => ?_
-      have hs' : MvPolynomial.coeff s Q.leadingCoeff ≠ 0 := MvPolynomial.mem_support_iff.mp hs
+      rw [MvPolynomial.degreeOf_le_iff]
+      intro s hs
+      have hs' : Q.leadingCoeff.coeff s ≠ 0 := MvPolynomial.mem_support_iff.mp hs
       have hcoeff := MvPolynomial.coeff_coeff_finSuccEquiv (R := K) (n := h) P Q.natDegree s
       rw [Polynomial.leadingCoeff] at hs'
       rw [← hcoeff] at hs'
@@ -114,15 +110,16 @@ theorem exists_grid_eval_ne_zero {K : Type*} [CommRing K] [IsDomain K] [CharZero
         _ ≤ D := hdeg 0
     obtain ⟨lam0, hlam0_lo, hlam0_hi, hq_eval⟩ :=
       exists_nat_eval_ne_zero_univar q hq_ne D hq_deg
-    refine ⟨Fin.cons lam0 lam_tail, ?_, ?_⟩
+    refine ⟨Fin.cons (α := fun _ => ℕ) lam0 lam_tail, ?_, ?_⟩
     · intro i
       refine Fin.cases ⟨hlam0_lo, hlam0_hi⟩ hlam_tail i
-    · have hcomp : MvPolynomial.eval (fun i : Fin (h + 1) => ((Fin.cons lam0 lam_tail i : ℕ) : K)) P =
+    · have hcomp : MvPolynomial.eval
+          (fun i : Fin (h + 1) => (Fin.cons (α := fun _ => ℕ) lam0 lam_tail i : K)) P =
           q.eval (lam0 : K) := by
         have h1 := MvPolynomial.eval_eq_eval_mv_eval' (s := K) (n := h)
-          (Fin.cons (lam0 : K) (fun j => (lam_tail j : K))) P
-        have hfun : (fun i : Fin (h + 1) => ((Fin.cons lam0 lam_tail i : ℕ) : K)) =
-            Fin.cons (lam0 : K) (fun j => (lam_tail j : K)) := by
+          (Fin.cons (α := fun _ => K) (lam0 : K) (fun j => (lam_tail j : K))) P
+        have hfun : (fun i : Fin (h + 1) => (Fin.cons (α := fun _ => ℕ) lam0 lam_tail i : K)) =
+            Fin.cons (α := fun _ => K) (lam0 : K) (fun j => (lam_tail j : K)) := by
           ext i; refine Fin.cases rfl (fun _ => rfl) i
         rw [hfun]
         simpa [q, Q, e, evTail, Polynomial.eval_map] using h1

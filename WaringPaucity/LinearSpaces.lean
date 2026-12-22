@@ -1,4 +1,5 @@
 import Mathlib.Algebra.MvPolynomial.Basic
+import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -92,10 +93,11 @@ theorem linearIndependent_X_sq {K : Type*} [Field K] (s : ℕ) :
     LinearIndependent K (fun i : Fin s => (X i : MvPolynomial (Fin s) K) ^ 2) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg i
-  have hcoeff := congr_arg (MvPolynomial.coeff (Finsupp.single i 2)) hg
-  simp only [map_zero, map_sum, coeff_smul, smul_eq_mul] at hcoeff
+  have hcoeff := congr_arg (fun p : MvPolynomial (Fin s) K => p.coeff (Finsupp.single i 2)) hg
+  simp only [MvPolynomial.coeff_zero, MvPolynomial.coeff_sum, MvPolynomial.coeff_smul,
+    smul_eq_mul] at hcoeff
   have hsingle : ∀ a : Fin s,
-      MvPolynomial.coeff (Finsupp.single i 2) ((X a : MvPolynomial (Fin s) K) ^ 2) =
+      ((X a : MvPolynomial (Fin s) K) ^ 2).coeff (Finsupp.single i 2) =
       if a = i then 1 else 0 := by
     intro a
     rw [show (X a : MvPolynomial (Fin s) K) ^ 2 = monomial (Finsupp.single a 2) 1 by
@@ -117,13 +119,12 @@ theorem linearIndependent_X_sq {K : Type*} [Field K] (s : ℕ) :
 /-- Coefficient of `X_a * X_b` (`a ≠ b`) in `(linForm c)^2` is `2 * c a * c b`. -/
 theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
     (c : Fin s → K) {a b : Fin s} (hab : a ≠ b) :
-    MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1) ((linForm c) ^ 2) =
+    ((linForm c) ^ 2).coeff (Finsupp.single a 1 + Finsupp.single b 1) =
       2 * c a * c b := by
   rw [sq, linForm, Finset.sum_mul]
-  simp only [Finset.mul_sum, map_sum]
+  simp only [Finset.mul_sum, MvPolynomial.coeff_sum]
   have hterm : ∀ u v : Fin s,
-      MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
-        (C (c u) * X u * (C (c v) * X v)) =
+      (C (c u) * X u * (C (c v) * X v)).coeff (Finsupp.single a 1 + Finsupp.single b 1) =
       if (u = a ∧ v = b) ∨ (u = b ∧ v = a) then c u * c v else 0 := by
     intro u v
     have hmul : C (c u) * X u * (C (c v) * X v) =
@@ -170,8 +171,7 @@ theorem coeff_cross_linForm_sq {K : Type*} [CommRing K] {s : ℕ}
 /-- Coefficient of `X_a * X_b` (`a ≠ b`) in any `X_i^2` is `0`. -/
 theorem coeff_cross_X_sq {K : Type*} [CommRing K] {s : ℕ}
     (i : Fin s) {a b : Fin s} (hab : a ≠ b) :
-    MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
-      ((X i : MvPolynomial (Fin s) K) ^ 2) = 0 := by
+    ((X i : MvPolynomial (Fin s) K) ^ 2).coeff (Finsupp.single a 1 + Finsupp.single b 1) = 0 := by
   rw [show (X i : MvPolynomial (Fin s) K) ^ 2 = monomial (Finsupp.single i 2) 1 by
     rw [X, monomial_pow, one_pow, smul_eq_mul, mul_one]]
   rw [coeff_monomial, if_neg]
@@ -205,9 +205,9 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
     intro i
     have hderiv := congr_arg ((pderiv i)^[k - 2]) hEq
     -- Helper: `(∂_i)^m` is `K`-linear on sums and `C a * _`
-    have hiter_sum : ∀ {ι : Type*} (t : Finset ι) (f : ι → MvPolynomial (Fin s) K) (m : ℕ),
+    have hiter_sum : ∀ (t : Finset (Fin s)) (f : Fin s → MvPolynomial (Fin s) K) (m : ℕ),
         (pderiv i)^[m] (∑ a ∈ t, f a) = ∑ a ∈ t, (pderiv i)^[m] (f a) := by
-      intro ι t f m
+      intro t f m
       induction m with
       | zero => rfl
       | succ m ih =>
@@ -307,10 +307,10 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
     have hmem : (linForm (c j)) ^ 2 ∈ S_X := by
       rw [h_eq_span]
       exact Submodule.subset_span ⟨j, rfl⟩
-    have hcoeff0 : MvPolynomial.coeff (Finsupp.single a 1 + Finsupp.single b 1)
-        ((linForm (c j)) ^ 2) = 0 := by
-      refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ hx hy => by simp [hx, hy])
-        (fun r _ _ hx => by simp [hx]) hmem
+    have hcoeff0 : ((linForm (c j)) ^ 2).coeff (Finsupp.single a 1 + Finsupp.single b 1) = 0 := by
+      refine Submodule.span_induction ?_ (by simp)
+        (fun _ _ _ _ hx hy => by simp [MvPolynomial.coeff_add, hx, hy])
+        (fun r _ _ hx => by simp [MvPolynomial.coeff_smul, hx]) hmem
       rintro _ ⟨i, rfl⟩
       exact coeff_cross_X_sq i hab
     rw [coeff_cross_linForm_sq (c j) hab] at hcoeff0
@@ -399,10 +399,10 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
   refine ⟨σ, fun j => c j (f j), hlin_eq, ?_⟩
   -- Step 5: Match coefficients of `X_{σ(j)}^k` in `hEq`.
   intro j
-  have hcoeff := congr_arg (MvPolynomial.coeff (Finsupp.single (σ j) k)) hEq
-  simp only [map_sum] at hcoeff
+  have hcoeff := congr_arg (fun p : MvPolynomial (Fin s) K => p.coeff (Finsupp.single (σ j) k)) hEq
+  simp only [MvPolynomial.coeff_sum] at hcoeff
   have hL : ∀ i : Fin s,
-      MvPolynomial.coeff (Finsupp.single (σ j) k) (C (e i) * (X i : MvPolynomial (Fin s) K) ^ k) =
+      (C (e i) * (X i : MvPolynomial (Fin s) K) ^ k).coeff (Finsupp.single (σ j) k) =
       if i = σ j then e (σ j) else 0 := by
     intro i
     rw [show C (e i) * (X i : MvPolynomial (Fin s) K) ^ k = monomial (Finsupp.single i k) (e i) by
@@ -419,7 +419,7 @@ theorem classify_maximal_linear_space {K : Type*} [Field K] [CharZero K] {s k : 
     · exfalso; subst h2; exact h1 rfl
     · rfl
   have hR : ∀ m : Fin s,
-      MvPolynomial.coeff (Finsupp.single (σ j) k) (C (e' m) * (linForm (c m)) ^ k) =
+      (C (e' m) * (linForm (c m)) ^ k).coeff (Finsupp.single (σ j) k) =
       if m = j then e' j * (c j (f j)) ^ k else 0 := by
     intro m
     rw [hlin_eq m, mul_pow, ← map_pow, ← mul_assoc, ← map_mul]

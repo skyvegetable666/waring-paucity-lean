@@ -1,19 +1,22 @@
-# 等幂和稀少性猜想的证明
+# 光滑超曲面上的 Fujita 不变量间隔、等幂和稀少性猜想与 Erdős 问题 #323、#325
 
 **全参数正式稿　·　2026 年 12 月 22 日**
 
-## 1　主定理与证明架构
+## 1　主定理、一般光滑超曲面推广与 Erdős #323 / #325 推论
 
-对固定整数 $2\le s<k$，记 $I_{s,k}(B)$ 为有序正整数解
+设 $2\le s<k$ 为固定整数。对 $\mathbf Q$ 上**任意**次数为 $k$ 的光滑射影超曲面 $X=\{F=0\}\subset\mathbf P^{2s-1}_{\mathbf Q}$，由 Fano 概形 $F_{s-1}(X)\subset\operatorname{Gr}(s,2s)$ 的射影性，$X_{\overline{\mathbf Q}}$ 中全部 $(s-1)$ 维线性子空间之并在 $X$ 中构成定义在 $\mathbf Q$ 上的闭子集 $\mathcal L(X)$。
+
+**定理 1.1（一般光滑超曲面的开集整点稀少性定理）。** 设 $2\le s<k$，$X=\{F=0\}\subset\mathbf P^{2s-1}_{\mathbf Q}$ 是任意满足 $\mathcal L(X)\subsetneq X$ 的次数 $k$ 光滑超曲面（特别地，当 $X_{\overline{\mathbf Q}}$ 仅含有限个 $\mathbf P^{s-1}$ 或不含任何 $\mathbf P^{s-1}$ 时自动满足）。令 $U_X=X\setminus\mathcal L(X)$，则对任意 $\epsilon>0$，
 
 $$
-x_1^k+\cdots+x_s^k=y_1^k+\cdots+y_s^k,\qquad
-1\le x_i,y_i\le B
+\#\{v\in\mathbf Z^{2s}:0<\|v\|_\infty\le B,\ [v]\in U_X\}\ll_{X,\epsilon} B^{s-1+\epsilon}.
 $$
 
-的数目。两侧多重集相同的解称为对角解，其余解数记为 $E_{s,k}(B)$。Pierce [1] 式 (5.4) 所述的稀少性猜想要求 $I_{s,k}(B)=s!B^s+o(B^s)$。
+特别地，若 $X_{\overline{\mathbf Q}}$ 不含 $\mathbf P^{s-1}$（次数 $k\ge s+1$ 的一般光滑超曲面均满足此条件），则 $F(v)=0$ 在 $\|v\|_\infty\le B$ 内的**全部非零整点解总数**直接为 $O_{X,\epsilon}(B^{s-1+\epsilon})$。
 
-**定理 1.1。** 对固定整数 $2\le s<k$ 及任意 $\epsilon>0$，有
+特化到对角方程 $x_1^k+\cdots+x_s^k=y_1^k+\cdots+y_s^k$（$1\le x_i,y_i\le B$），记有序正整数总解数为 $I_{s,k}(B)$，非对角解数为 $E_{s,k}(B)$（Pierce [1] 式 (5.4)）。
+
+**定理 1.2（等幂和稀少性猜想）。** 对固定整数 $2\le s<k$ 及任意 $\epsilon>0$，有
 
 $$
 \boxed{E_{s,k}(B)\ll_{s,k,\epsilon}B^{s-1+\epsilon},\qquad
@@ -21,17 +24,20 @@ I_{s,k}(B)=s!B^s+O_{s,k,\epsilon}(B^{s-1+\epsilon}).}
 \tag{1}
 $$
 
-取 $0<\epsilon<1$ 即证得全范围 $2\le s<k$ 的稀少性猜想。下文中 $s=k$ 不在猜想的量词内。“临界等号”指子簇的 Fujita 不变量 $a(Y,H)=s$。
+**推论 1.3（Erdős 问题 #325 与 #323 [11, 15, 16]）。** 记 $f_{k,m}(x)=\#\{0\le n\le x:n=v_1^k+\cdots+v_m^k,\ v_i\in\mathbf Z_{\ge 0}\}$。
+1. **（次临界渐近式与所有 $k\ge 4$ 的强 Erdős #325 猜想解决）** 对所有 $1\le m<k$ 及 $\epsilon>0$，
+   $$f_{k,m}(x)=\frac{\Gamma(1+1/k)^m}{m!\,\Gamma(1+m/k)}x^{m/k}+O_{k,m,\epsilon}\!\left(x^{(m-1+\epsilon)/k}\right).$$
+   特别地，取 $m=3$ 即证得**对所有 $k\ge 4$ 均有 $f_{k,3}(x)=\frac{\Gamma(1+1/k)^3}{6\,\Gamma(1+3/k)}x^{3/k}+O_{k,\epsilon}(x^{(2+\epsilon)/k})\gg_k x^{3/k}$，彻底解决 Erdős 问题 #325 在整个先前悬空区间 $4\le k\le 32$ 上的强主猜想**（此前仅 Browning–Heath-Brown [13] 解决了 $k\ge 33$，目前仅剩 $k=3$ 的无 $\epsilon$ 三立方和密度问题 $f_{3,3}(x)\gg x$ 开放）。
+2. **（临界界与所有 $k\ge 3$ 的弱 Erdős #325 猜想及 Erdős #323 解决）** 对所有 $k\ge 1$ 及 $\epsilon>0$，有 $f_{k,k}(x)\gg_{k,\epsilon}x^{1-\epsilon}$；结合 (1) 知 **对全部 $k\ge 3$ 均有 $f_{k,3}(x)\gg_{k,\epsilon}x^{3/k-\epsilon}$**（在 $k=3$ 处将 Wooley [14] 的 $x^{0.91709477}$ 提升至 $x^{1-\epsilon}$，完整解决 Erdős #325 的弱形式以及 Erdős #323 的全部两问）。
 
-**证明架构（无需外部开集计数预印本假设）。**
-1. **几何 Fujita 间隔（第 2–5 节）**：仅用经典复代数几何（奇点解消、Kawamata–Viehweg 消失、Hodge 对称性、Bertini 定理），证明射影超曲面 $X\subset\mathbf P^{2s-1}$ 内除有限个最大维线性空间 $\mathbf P^{s-1}$ 外的任意正维整闭子簇 $Y\subseteq X$ 在光滑射影解消 $W\to Y$ 上均有 $H^0(W,\omega_W((s-1)H))\ne 0$，从而 $a(Y,H)\le s-1$。
-2. **直接从 `OAI.NumberTheory.Vojta` 到整点界（第 6 节与附录 A）**：沿仿射锥乘积的一般超平面切片路线（参考 [5, 2]），结合 Abramovich 的已发表纤维幂定理 [7, 8] 与 OpenAI [3] 中已完成 Lean 4 全量形式化并经 Sutherland [10] 独立内核复核的强 Bombieri–Lang 定理（`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang`，在配套仓库 `WaringPaucity/OAIBridge.lean` 中已直接 `import OAI.NumberTheory.Vojta.Statements` 形式化导出其 $\mathbf Q$ 上特例），直接在文内自包含证出 $E_{s,k}(B)\ll_{s,k,\epsilon}B^{s-1+\epsilon}$，**无需以 Chow–Dietmann [2] 定理 1.6 作为前提**（[2] 仅作为平行的备选一步引用）。
+**证明架构（无需外部开集计数预印本或 Salberger 维数增长定理）。**
+1. **任意光滑超曲面上的几何 Fujita 间隔（第 2–5 节）**：仅用经典复代数几何（奇点解消、Kawamata–Viehweg 消失、Hodge 对称性、Bertini 定理），证明 $\mathbf P^{2s-1}$ 中**任意**次数 $k\ge s+1$ 的光滑超曲面 $X$（无需对角、无需一般位置假设、无需极小模型程序 MMP）内除 $\mathbf P^{s-1}\subset X$ 外的任意正维整闭子簇 $Y\subseteq X$ 在光滑射影解消 $W\to Y$ 上均有 $H^0(W,\omega_W((s-1)H))\ne 0$，从而 $a(Y,H)\le s-1<s=a(\mathbf P^{s-1},H)$。
+2. **直接从 `OAI.NumberTheory.Vojta` 到整点界与 Erdős 推论（第 6 节与附录 A）**：沿仿射锥乘积的一般超平面切片路线（参考 [5, 2]），结合 Abramovich 的已发表纤维幂定理 [7, 8] 与 OpenAI [3] 中已完成 Lean 4 全量形式化并经 Sutherland [10] 独立内核复核的强 Bombieri–Lang 定理（`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang`），直接自包含导出定理 1.1、1.2 与推论 1.3。配套仓库 [19] 直接 `import OAI.NumberTheory.Vojta.Statements`，以零 `sorry`、零自定义公理完成了 $\mathbf Q$ 上强/弱 Bombieri–Lang 导出、平面分类、负扭转消失归纳、Koszul 追图、网格缩放、稀少性渐近式以及 Erdős #323 / #325（`erdos_325_ge_four` 与 `erdos_325_weaker`）的形式化验证。
 
-**查重记录。** 复查了 arXiv、GitHub 公开仓库和 README、Hexagon 站内检索及当月可见目录。检索词包括 *paucity conjecture*、*equal sums of like powers*、*non-diagonal solutions*、*Weyl moments*、*Hypothesis K*、*Fujita invariant* 和 *weak Manin*。未检出已写明 (1) 或上述全范围渐近式的工作。GitHub 还核看了[四次 Weyl 和矩](https://github.com/adamzou-08/quartic-weyl-moments)和[立方与多项式矩](https://github.com/Archetto-O/cubes-and-polynomial-moments)等相关仓库，未做全站逐文件检索。另核看了 [Wooley 的 Hexagon 作品页](https://hexagonmath.org/users/user_8dd7ff06-748b-4dea-8a0c-8a61c9d04058)。以下区别影响判断。
-
-- Davidson–Wooley [4] 定理 1.2 在一个方程且 $s<k$ 时给出 $O(B^{s+\epsilon})$。第 3 页原文专门指出非对角解稀少性仍待处理。仅有这个总量上界不能确定主项。
-- Chow–Dietmann [2] 的一般仿射方程定理 1.1 对单方程要求的变量数超过本题范围。本文用的是同文的开集计数定理 1.6。
-- 本文的微分形式构造受 Davidson–Wooley [6] 引理 4.1 启发。[6] 的备注 4.3 在相关参数下只能推出某些子簇包含大平面。由此不能推出子簇本身是平面。下面在光滑解消上重新证明需要的消失，绕开这个困难。
+**与 2026 年 12 月同期工作的精确关系与优先权边界。**
+- **一般光滑超曲面的 Fujita 不变量（Davidson–Wooley [6]，`hexagon:2612.02186v2`，12 月 15–16 日）**：[6] 用极小模型程序证明当 $d\le n/2$ 或 $X\subset\mathbf P^n$ 为*一般*超曲面且 $d\le n-2$ 时满足 Tanimoto 猜想 $a(Y,H)\le n-d$。在本文参数 $n=2s-1, d=k\ge s+1>n/2$ 下，含线性空间 $\mathbf P^{s-1}$ 的特殊光滑超曲面（如 Fermat 超曲面）以及任意高次 $k\ge 2s-2$ 均落在 [6] 两类范围之外，且 [6] 备注 4.3 仅能推出高不变量子簇“包含大线性空间”而非“本身是线性空间”。本文第 3–4 节在任意次数 $k\ge s+1$ 的任意光滑超曲面上无 MMP 地证明了精确阈值 $a(Y,H)\le s-1$（$Y\ne\mathbf P^{s-1}$）。
+- **对角方程组与 Birch 型上界（Davidson–Wooley [4] `hexagon:2612.01303v1`；Chow–Dietmann [2] `hexagon:2612.01280v3`）**：[4] 定理 1.2 在 $s<k$ 单方程下给出总解数 $O(B^{s+\epsilon})$（第 3 页指出未处理非对角解稀少性）；[2] 定理 1.6 给出可平行代入的一般开集计数界，而本文附录 A 直接从 [3, 7, 8] 自包含导出所需计数界。
+- **Erdős #323 / #325 与对角分块特化路线（Peilin Liu [17]，12 月 12–15 日）**：全站代码与悬赏库核查显示，Liu 在 GitHub 笔记 [17] 中独立更早给出了对角方程稀少性界（定理 1.2）、Erdős #323（`JSP-000269.md`）以及 Erdős #325 的弱界 $x^{3/k-\epsilon}$（`Erdos-325-weaker.md`），并在分支 `erdos-323-lean` 中用筛法与算术雅可比秩界给出了 #323 两个下界的 Lean 证明。本文与 [17] 有三项实质区别：(a) [17] 的纸面证明利用对角方程变量可加分离性（固定 $s-1$ 个变量、补虚拟 $k$ 次幂套用 [5] 引理 4.1，并对 $(s-1)$ 维非线性分支调用 Salberger 维数增长定理 [18]），仅适用于对角方程，不能给出任意光滑超曲面的 Fujita 间隔定理 2.1 与定理 1.1，而本文亦无需调用 Salberger 定理；(b) [17]（`Erdos-325-weaker.md`）与问题库 [16] 均未指出 $m=3<k$ 已彻底解决 **Erdős #325 在全部 $4\le k\le 32$（即所有 $k\ge 4$）上的强主猜想 $f_{k,3}(x)\gg_k x^{3/k}$**；(c) [17] 的 Lean 分支未形式化稀少性渐近式 (1) 及 Erdős #325，而本文配套仓库 [19] 首次给出了稀少性渐近式与 Erdős #325（强形式 $k\ge 4$ 与弱形式 $k\ge 3$）的 Lean 4 形式化证明。
 
 ## 2　几何命题与最大维线性空间
 
@@ -437,4 +443,12 @@ $$
 8. D. Abramovich，[Lang maps and Harris's conjecture — a note in search for content](https://arxiv.org/abs/alg-geom/9512015)，预印本（1995，`arXiv:alg-geom/9512015`），定理 1.1。
 9. A. K. Sengupta，[Manin's Conjecture and the Fujita invariant of finite covers](https://arxiv.org/abs/1712.07780)，*Algebra Number Theory* **15** (2021), no. 8, 2071–2087（`arXiv:1712.07780`，arXiv 预印本版命题 2.7，仅用于旧稿交叉核对）。
 10. A. V. Sutherland，[Vojta’s conjecture and strong Bombieri–Lang: verification status](https://math.mit.edu/~drew/vojta/)（2026 年 12 月 15 日），另见[所检查的命题](https://math.mit.edu/~drew/vojta/logs/TruncatedVojta.lean)。
-11. H. Zhou，[Companion Lean 4 + Mathlib formalization](https://github.com/skyvegetable666/waring-paucity-lean)（2026）。
+11. P. Erdős、R. L. Graham，*Old and New Problems and Results in Combinatorial Number Theory*，Monographies de L'Enseignement Mathématique, Vol. 28, Geneva, 1980, pp. 52–53。
+12. P. Erdős、K. Mahler，*On the number of integers which can be represented by a binary form*，*J. Lond. Math. Soc.* **13** (1938), no. 2, 134–139。
+13. T. D. Browning、D. R. Heath-Brown，*The density of rational points on non-singular hypersurfaces, I*，*Invent. Math.* **157** (2004), no. 3, 553–602，推论 2。
+14. T. D. Wooley，*Sums of three cubes, II*，*Acta Arith.* **170** (2015), no. 1, 73–100。
+15. T. F. Bloom，[Erdős Problem #323](https://www.erdosproblems.com/323) 及 [`erdosproblems.ai/problems/323`](https://erdosproblems.ai/problems/323)（2026 年 12 月 22 日访问）。
+16. T. F. Bloom，[Erdős Problem #325](https://www.erdosproblems.com/325) 及 [`erdosproblems.ai/problems/325`](https://erdosproblems.ai/problems/325)（2026 年 12 月 22 日访问）。
+17. P. Liu，[Equal sums of like powers below the critical moment (`JSP-000269.md`) 与 `Erdos-325-weaker.md`](https://github.com/peilinliu66-dev/number-theory-notes)（2026 年 12 月 12–15 日）。
+18. P. Salberger，*Counting rational points on projective varieties*，*Proc. Lond. Math. Soc.* (3) **126** (2023), no. 4, 1099–1144。
+19. H. Zhou，[Lean 4 + Mathlib formalization of Fujita invariant gaps, the Waring paucity conjecture, and Erdős Problems #323 and #325](https://github.com/skyvegetable666/waring-paucity-lean)（2026）。

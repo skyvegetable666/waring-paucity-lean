@@ -199,7 +199,7 @@ theorem erdos_323_subcritical {s k : ℕ} (hs : 2 ≤ s) (hsk : s < k)
   have hCS := cauchy_schwarz_distinct_sums hsBk
   have hI_B : (I s k B : ℝ) ≤ M_const * (B : ℝ) ^ s := by
     have habs := (abs_le.mp (hI B hB1)).2
-    have hB1_r : (1 : ℝ) ≤ (B : ℝ) := Nat.cast_le.mpr hB1
+    have hB1_r : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB1
     have hrpow : (B : ℝ) ^ (((s - 1 : ℕ) : ℝ) + 1 / 2) ≤ (B : ℝ) ^ s := by
       rw [← Real.rpow_natCast (B : ℝ) s]
       refine Real.rpow_le_rpow_of_exponent_le hB1_r ?_
@@ -238,8 +238,12 @@ theorem erdos_323_subcritical {s k : ℕ} (hs : 2 ≤ s) (hsk : s < k)
         _ = (B : ℝ) ^ s := Real.rpow_natCast (B : ℝ) s
     rw [mul_pow, ← Real.rpow_natCast (((N : ℝ) / (s : ℝ)) ^ ((1 : ℝ) / (k : ℝ))) s,
         ← Real.rpow_mul (by positivity), hsk_div,
-        Real.div_rpow (Nat.cast_nonneg N) (le_of_lt hs_pos), div_eq_mul_inv] at hpow
-    linarith
+        Real.div_rpow (Nat.cast_nonneg N) (le_of_lt hs_pos)] at hpow
+    have hdiv_inv : (N : ℝ) ^ ((s : ℝ) / (k : ℝ)) / (s : ℝ) ^ ((s : ℝ) / (k : ℝ)) =
+        ((s : ℝ) ^ ((s : ℝ) / (k : ℝ)))⁻¹ * (N : ℝ) ^ ((s : ℝ) / (k : ℝ)) := by
+      rw [div_eq_mul_inv, mul_comm]
+    rw [hdiv_inv, ← mul_assoc] at hpow
+    exact hpow
   calc c * (N : ℝ) ^ ((s : ℝ) / (k : ℝ))
       = (((1 : ℝ) / 2) ^ s * ((s : ℝ) ^ ((s : ℝ) / (k : ℝ)))⁻¹ *
           (N : ℝ) ^ ((s : ℝ) / (k : ℝ))) / M_const := by
@@ -398,7 +402,8 @@ theorem erdos_325_weaker {k : ℕ} (hk : 3 ≤ k)
     refine ⟨c, hc_pos, fun N hN => ?_⟩
     have h2k_pos_r : (0 : ℝ) < ((2 ^ k : ℕ) : ℝ) := by push_cast; positivity
     have h2k_pos : 0 < 2 ^ k := Nat.cast_pos.mp h2k_pos_r
-    have hN1 : (1 : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr (by omega)
+    have h1N : 1 ≤ N := by omega
+    have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast h1N
     have hrpow : (N : ℝ) ^ (((3 : ℝ) / (k : ℝ)) - ε) ≤ (N : ℝ) ^ ((3 : ℝ) / (k : ℝ)) :=
       Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)
     exact (mul_le_mul_of_nonneg_left hrpow (le_of_lt hc_pos)).trans (hstrong N hN)

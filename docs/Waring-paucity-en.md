@@ -1,19 +1,23 @@
-# On the Paucity Conjecture for Equal Sums of Like Powers
+# Fujita Invariant Gaps on Smooth Hypersurfaces, the Paucity Conjecture, and Erdős Problems #323 and #325
 
 **Full-Parameter Manuscript · December 22, 2026**  
 **Author:** Haotian Zhou (Tsinghua University) · [PDF Manuscript (`paper.pdf`)](../paper.pdf) · [LaTeX Source (`paper/main.tex`)](../paper/main.tex)
 
-## 1. Introduction and Main Result
+## 1. Introduction and Main Results
 
-For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
+Let $2 \le s < k$ be fixed integers. For any smooth projective hypersurface $X = \{F = 0\} \subset \mathbf{P}^{2s-1}_{\mathbf{Q}}$ of degree $k$, let $\mathcal{L}(X) \subseteq X$ denote the $\mathbf{Q}$-defined Zariski closed locus swept out by all $(s-1)$-dimensional linear subspaces $\mathbf{P}^{s-1} \subset X_{\overline{\mathbf{Q}}}$.
+
+**Theorem 1.1 (General smooth hypersurface point bound).** Let $2 \le s < k$, and let $X = \{F = 0\} \subset \mathbf{P}^{2s-1}_{\mathbf{Q}}$ be any smooth hypersurface of degree $k$ such that $\mathcal{L}(X) \subsetneq X$ (in particular, whenever $X_{\overline{\mathbf{Q}}}$ contains only finitely many $\mathbf{P}^{s-1}$'s, or none at all). Set $U_X = X \setminus \mathcal{L}(X)$. Then for every $\epsilon > 0$,
 
 $$
-x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B.
+\#\{v \in \mathbf{Z}^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U_X\} \ll_{X,\epsilon} B^{s-1+\epsilon}.
 $$
 
-Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called *diagonal solutions*; the number of remaining (non-diagonal) solutions is denoted by $E_{s,k}(B)$. The paucity conjecture, as recorded in Pierce [1, eq. (5.4)], asserts that $I_{s,k}(B) = s! B^s + o(B^s)$.
+In particular, if $X_{\overline{\mathbf{Q}}}$ contains no $\mathbf{P}^{s-1}$, then $\#\{v \in \mathbf{Z}^{2s} : 0 < \|v\|_\infty \le B,\ F(v) = 0\} \ll_{X,\epsilon} B^{s-1+\epsilon}$.
 
-**Theorem 1.1.** For fixed integers $2 \le s < k$ and every $\epsilon > 0$, one has
+Specializing to $x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k$ ($1 \le x_i, y_i \le B$), let $I_{s,k}(B)$ denote the total number of ordered positive integer solutions and $E_{s,k}(B)$ the number of non-diagonal solutions (Pierce [1, eq. (5.4)]).
+
+**Theorem 1.2 (Paucity conjecture for equal sums of like powers).** For fixed integers $2 \le s < k$ and every $\epsilon > 0$, one has
 
 $$
 \boxed{E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}, \qquad
@@ -21,17 +25,20 @@ I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}).}
 \tag{1}
 $$
 
-Taking $0 < \epsilon < 1$ establishes the paucity conjecture across the full range $2 \le s < k$ (the boundary case $s = k$ lies outside the conjecture). Below, "critical equality" refers to subvarieties achieving the maximal Fujita invariant $a(Y, H) = s$.
+**Corollary 1.3 (Erdős Problems #325 and #323).** Let $f_{k,m}(x) = \#\{0 \le n \le x : n = v_1^k + \cdots + v_m^k,\ v_i \in \mathbf{Z}_{\ge 0}\}$.
+1. *(Subcritical asymptotic and strong Erdős Problem #325 for all $k \ge 4$.)* For all $1 \le m < k$ and every $\epsilon > 0$,
+   $$f_{k,m}(x) = \frac{\Gamma(1+1/k)^m}{m!\,\Gamma(1+m/k)}\, x^{m/k} + O_{k,m,\epsilon}\!\left(x^{(m-1+\epsilon)/k}\right).$$
+   In particular, setting $m = 3$ establishes $f_{k,3}(x) = \frac{\Gamma(1+1/k)^3}{6\,\Gamma(1+3/k)} x^{3/k} + O_{k,\epsilon}(x^{(2+\epsilon)/k}) \gg_k x^{3/k}$ for **every $k \ge 4$**, resolving the strong form of **Erdős Problem #325** across the entire previously open range **$4 \le k \le 32$** below Browning–Heath-Brown's $k \ge 33$ result [13].
+2. *(Critical bound and weaker Erdős Problem #325 across all $k \ge 3$.)* For every $k \ge 1$ and $\epsilon > 0$, $f_{k,k}(x) \gg_{k,\epsilon} x^{1-\epsilon}$. Consequently, $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ holds for **all $k \ge 3$** (resolving the weaker form of Erdős Problem #325 unconditionally, leaving only $f_{3,3}(x) \gg x$ open), and both parts of **Erdős Problem #323** [11, 15, 16] hold.
 
 **Architecture of the proof.**
-1. *Fujita invariant gap (Sections 2–5).* Using only classical complex algebraic geometry (resolution of singularities, Kawamata–Viehweg vanishing, Hodge symmetry, Bertini's theorem), we prove that every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\mathbf{P}^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$, whereas $a(\mathbf{P}^{s-1}, H) = s$.
-2. *Self-contained point count from strong Bombieri–Lang (Section 6 of [`paper.pdf`](../paper.pdf)).* Slicing $h$-fold affine cone products $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes produces families of varieties of general type; combining Abramovich's fibered power theorem [7, 8] with strong Bombieri–Lang over $\mathbf{Q}$ (`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` [3], verified across 1,266 Lean 4 modules / 292,878 lines by Sutherland [10]) yields $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ directly, without requiring Chow–Dietmann [2] as an assumption. Our companion Lean 4 repository [11] imports `OAI.NumberTheory.Vojta.Statements` directly and verifies the specialization to $\mathbf{Q}$ along with all core algebraic, combinatorial, and cohomological steps.
+1. *Universal Fujita invariant gap on arbitrary smooth hypersurfaces (Sections 2–5).* Using only classical complex algebraic geometry (resolution of singularities, Kawamata–Viehweg vanishing, Hodge symmetry, Bertini's theorem), we prove that on *any* smooth complex hypersurface $X \subset \mathbf{P}^{2s-1}$ of degree $k \ge s + 1$, every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\mathbf{P}^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$, whereas $a(\mathbf{P}^{s-1}, H) = s$.
+2. *Self-contained point count from strong Bombieri–Lang (Section 6 of [`paper.pdf`](../paper.pdf)).* Slicing $h$-fold affine cone products $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes produces families of varieties of general type; combining Abramovich's fibered power theorem [7, 8] with strong Bombieri–Lang over $\mathbf{Q}$ (`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` [3], verified across 1,266 Lean 4 modules / 292,878 lines by Sutherland [10]) yields Theorems 1.1–1.2 and Corollary 1.3 directly, without requiring Chow–Dietmann [2] or Salberger's dimension growth theorem [18]. Our companion Lean 4 repository [19] imports `OAI.NumberTheory.Vojta.Statements` directly and verifies the specialization to $\mathbf{Q}$, the core algebraic and cohomological deductions, the paucity asymptotic, and the Erdős #323 and #325 theorems.
 
-**Literature boundaries.** A check of arXiv, public GitHub repositories, and Hexagon preprints (searching *paucity conjecture*, *equal sums of like powers*, *non-diagonal solutions*, *Weyl moments*, *Hypothesis K\**, *Fujita invariant*, and *weak Manin*) did not locate an existing derivation of (1) across the full range $2 \le s < k$. Three distinctions affect this comparison:
-
-- Davidson–Wooley [4, Theorem 1.2] establishes $I_{s,k}(B) = O(B^{s+\epsilon})$ for a single equation with $s < k$, explicitly noting on p. 3 that paucity of non-diagonal solutions remains to be addressed. A total bound of $O(B^{s+\epsilon})$ alone cannot isolate the main term.
-- Chow–Dietmann [2, Theorem 1.1] for general affine equations requires more variables for a single equation than are available here; we instead use their open-set counting result, Theorem 1.6 of the same paper.
-- Our differential-form construction is inspired by Davidson–Wooley [6, Lemma 4.1]. Under the relevant parameters, Remark 4.3 of [6] only implies that certain subvarieties contain large linear spaces, which does not show that the subvarieties themselves are linear spaces. Proving a vanishing lemma directly on a smooth resolution below circumvents this difficulty.
+**Relation to concurrent December 2026 work.**
+- *Fujita invariants on smooth hypersurfaces:* Davidson–Wooley [6] (`hexagon:2612.02186v2`, Dec 15–16, 2026) prove Tanimoto's conjecture $a(Y, H) \le n - d$ for smooth hypersurfaces $X \subset \mathbf{P}^n$ of degree $d$ via the minimal model program when $d \le n/2$ and when $X$ is *general* with $d \le n - 2$. In our parameters $n = 2s - 1$ and $d = k \ge s + 1 > n/2$, special smooth hypersurfaces containing $\mathbf{P}^{s-1}$'s (such as Fermat hypersurfaces) and arbitrary degrees $k \ge 2s - 2$ fall outside both regimes; Remark 4.3 of [6] only shows that high-invariant subvarieties contain large linear spaces. Lemma 3.1 and Theorem 2.1 establish the sharp threshold $a(Y, H) \le s - 1$ outside $\mathbf{P}^{s-1} \subset X$ for *arbitrary* smooth hypersurfaces of *all* degrees $k \ge s + 1$, without assuming $X$ is general and without MMP.
+- *Diagonal systems and Birch bounds:* Davidson–Wooley [4, Theorem 1.2] (`hexagon:2612.01303v1`) gives $I_{s,k}(B) = O(B^{s+\epsilon})$ for $s < k$ (noting on p. 3 that paucity of non-diagonal solutions is not addressed there). Chow–Dietmann [2, Theorem 1.6] (`hexagon:2612.01280v3`) provides an alternative open-set counting bound into which Theorem 2.1 can also be substituted.
+- *Erdős Problems #323 and #325:* In concurrent GitHub notes (Dec 12–15, 2026), Liu [17] independently proved the diagonal paucity bound of Theorem 1.2, Erdős Problem #323 (`JSP-000269.md`), and the weaker $x^{3/k-\epsilon}$ bound of Erdős Problem #325 (`Erdos-325-weaker.md`), together with a Lean 4 proof (`erdos-323-lean`) of the two lower bounds of Erdős #323 via a sieve and arithmetic Jacobian rank estimate. By contrast: (a) Liu's written proof exploits additive variable-separation of $\sum x_i^k = \sum y_i^k$ (padding dummy $k$-th powers into [5, Lemma 4.1] on coordinate blocks and invoking Salberger's dimension growth theorem [18]), which applies only to diagonal equations and does not yield the general smooth hypersurface Theorems 2.1 and 1.1; (b) neither [17] nor the problem catalogs [16] recorded that $m = 3 < k$ resolves the *strong* conjecture $f_{k,3}(x) \gg_k x^{3/k}$ of Erdős Problem #325 across the entire open range $4 \le k \le 32$; and (c) [19] provides the first Lean 4 formalization of the paucity asymptotic (1) and of Erdős Problem #325 (`erdos_325_ge_four` for $k \ge 4$ and `erdos_325_weaker` for $k \ge 3$).
 
 ## 2. The Geometric Theorem and Maximal Linear Subspaces
 
@@ -243,4 +250,12 @@ directly (see Section 6 of [`paper.pdf`](../paper.pdf) for the complete self-con
 8. D. Abramovich, [*Lang maps and Harris's conjecture — a note in search for content*](https://arxiv.org/abs/alg-geom/9512015), preprint (1995), `arXiv:alg-geom/9512015`, Theorem 1.1.
 9. A. K. Sengupta, [*Manin's conjecture and the Fujita invariant of finite covers*](https://arxiv.org/abs/1712.07780), Algebra Number Theory **15** (2021), no. 8, 2071–2087 (`arXiv:1712.07780`, Proposition 2.7 in arXiv version).
 10. A. V. Sutherland, [*Vojta's conjecture and strong Bombieri–Lang: verification status*](https://math.mit.edu/~drew/vojta/) (Dec 15, 2026).
-11. H. Zhou, [*Companion Lean 4 + Mathlib formalization for the Waring paucity conjecture*](https://github.com/skyvegetable666/waring-paucity-lean) (2026).
+11. P. Erdős and R. L. Graham, *Old and New Problems and Results in Combinatorial Number Theory*, Monographies de L'Enseignement Mathématique, Vol. 28, Geneva, 1980, pp. 52–53.
+12. P. Erdős and K. Mahler, *On the number of integers which can be represented by a binary form*, J. Lond. Math. Soc. **13** (1938), no. 2, 134–139.
+13. T. D. Browning and D. R. Heath-Brown, *The density of rational points on non-singular hypersurfaces, I*, Invent. Math. **157** (2004), no. 3, 553–602, Corollary 2.
+14. T. D. Wooley, *Sums of three cubes, II*, Acta Arith. **170** (2015), no. 1, 73–100.
+15. T. F. Bloom, [*Erdős Problem #323*](https://www.erdosproblems.com/323) and [`erdosproblems.ai/problems/323`](https://erdosproblems.ai/problems/323) (accessed Dec 22, 2026).
+16. T. F. Bloom, [*Erdős Problem #325*](https://www.erdosproblems.com/325) and [`erdosproblems.ai/problems/325`](https://erdosproblems.ai/problems/325) (accessed Dec 22, 2026).
+17. P. Liu, [*Equal sums of like powers below the critical moment* (`JSP-000269.md`) and *A lower bound for sums of three like powers* (`Erdos-325-weaker.md`)](https://github.com/peilinliu66-dev/number-theory-notes) (Dec 12–15, 2026).
+18. P. Salberger, *Counting rational points on projective varieties*, Proc. Lond. Math. Soc. (3) **126** (2023), no. 4, 1099–1144.
+19. H. Zhou, [*Lean 4 + Mathlib formalization of Fujita invariant gaps, the Waring paucity conjecture, and Erdős Problems #323 and #325*](https://github.com/skyvegetable666/waring-paucity-lean) (2026).

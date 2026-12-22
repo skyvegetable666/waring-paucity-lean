@@ -28,7 +28,8 @@
 \DeclareMathOperator{\htop}{ht}
 \DeclareMathOperator{\Mat}{Mat}
 
-\title{On the Paucity Conjecture for Equal Sums of Like Powers}
+\title{Fujita Invariant Gaps on Smooth Hypersurfaces, the Paucity Conjecture,\\[2pt]
+and Erd\H{o}s Problems~\#323 and~\#325}
 \author{Haotian Zhou\\[2pt]
 \small Tsinghua University, Beijing, China\\
 \small\texttt{zhouht26@mails.tsinghua.edu.cn}}
@@ -38,23 +39,34 @@
 \maketitle
 
 \begin{abstract}
-For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to $x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k$ with $1 \le x_i, y_i \le B$, and let $E_{s,k}(B)$ denote the number of non-diagonal solutions. We prove that for every $\epsilon > 0$,
-\[
-E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon} \qquad\text{and}\qquad
-I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}),
-\]
-establishing the paucity conjecture across the full range $2 \le s < k$. The proof has two self-contained components. First, we establish an algebro-geometric Fujita invariant gap on the projective hypersurface $X \subset \PP^{2s-1}$: every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a maximal linear subspace $\PP^{s-1}$ admits a nonzero global section in $H^0(W, \omega_W((s-1)H))$ on any smooth projective resolution $W \to Y$, and hence satisfies $a(Y, H) \le s - 1$, whereas $a(\PP^{s-1}, H) = s$. This is proved via a cohomology vanishing lemma for negative twists on resolutions and an exterior-power Koszul complex, avoiding the minimal model program. Second, we pass directly from this Fujita gap to the non-diagonal bound $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ by hyperplane slicing of products of affine cones, combining Abramovich's fibered power theorem with strong Bombieri--Lang over $\QQ$ (proved and machine-verified in Lean~4 in the OpenAI Vojta release~\cite{OAI, Sutherland}). Companion Lean~4 modules~\cite{LeanRepo} directly import \texttt{OAI.NumberTheory.Vojta.Statements} and verify the specialization to $\QQ$ together with all core algebraic, combinatorial, and cohomological deductions.
+Let $2 \le s < k$, and let $X \subset \PP^{2s-1}$ be \emph{any} smooth projective hypersurface of degree $k$ over $\CC$ (without assuming that $X$ is diagonal or general). First, we prove a sharp Fujita invariant gap of size~$1$: every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a maximal linear subspace $\PP^{s-1} \subset X$ admits a nonzero global section in $H^0(W, \omega_W((s-1)H))$ on any smooth projective resolution $W \to Y$, and hence satisfies $a(Y, H) \le s - 1$, whereas $a(\PP^{s-1}, H) = s$. The proof combines a cohomology vanishing lemma for negative twists on resolutions with an exterior-power Koszul complex, avoiding the minimal model program and covering arbitrary smooth hypersurfaces of every degree $k \ge s + 1$ beyond the $d \le n/2$ and general-hypersurface regimes of Davidson and Wooley~\cite{DW-Fujita}.
+
+Second, combining this Fujita gap directly with affine-cone hyperplane slicing, Abramovich's fibered power theorem~\cite{Abr97, Abr95}, and the Lean-verified strong Bombieri--Lang theorem over $\QQ$~\cite{OAI, Sutherland}---without invoking external open-set point-counting preprints or Salberger's dimension growth theorem---we prove that on any smooth hypersurface $X \subset \PP^{2s-1}_\QQ$ of degree $k \ge s + 1$ whose $(s-1)$-planes do not sweep out $X$, integer solutions of height $\le B$ outside those $(s-1)$-planes number $O_{X,\epsilon}(B^{s-1+\epsilon})$ (and $O_{X,\epsilon}(B^{s-1+\epsilon})$ in total when $X_{\QQbar}$ contains no $\PP^{s-1}$). Specializing to $\sum_{i=1}^s x_i^k = \sum_{i=1}^s y_i^k$ yields the paucity conjecture across the full range $2 \le s < k$: $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ and $I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon})$.
+
+Third, for $f_{k,m}(x) = \#\{0 \le n \le x : n = v_1^k + \cdots + v_m^k,\ v_i \in \ZZ_{\ge 0}\}$, we resolve the strong form of \textbf{Erd\H{o}s Problem~\#325}, $f_{k,3}(x) \gg_k x^{3/k}$ (with exact Gamma asymptotic), for \emph{all} $k \ge 4$---closing the entire previously open range $4 \le k \le 32$ below Browning and Heath-Brown ($k \ge 33$)---as well as its weaker form $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ for all $k \ge 3$, and give an independent proof of \textbf{Erd\H{o}s Problem~\#323}. Companion Lean~4 modules~\cite{LeanRepo} directly import \texttt{OAI.NumberTheory.Vojta.Statements} and verify the specialization to $\QQ$, the core algebraic and cohomological steps, the paucity asymptotic, and the Erd\H{o}s~\#323 and~\#325 theorems with zero \texttt{sorry} and zero custom axioms.
 \end{abstract}
 
-\section{Introduction and Main Result}\label{sec:intro}
+\section{Introduction and Main Results}\label{sec:intro}
 
-For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
+Let $2 \le s < k$ be fixed integers, and let $X = \{F = 0\} \subset \PP^{2s-1}_\QQ$ be a smooth projective hypersurface of degree $k$ with hyperplane class $H$. Because the Fano scheme $F_{s-1}(X) \subset \operatorname{Gr}(s, 2s)$ of $(s-1)$-dimensional linear subspaces on $X$ is projective over $\QQ$, the image $\LL(X) \subseteq X$ of the universal incidence correspondence is a $\QQ$-defined Zariski closed subset of $X$ whose geometric points are the union of all linear subspaces $\Lambda \simeq \PP^{s-1}$ contained in $X_{\QQbar}$. Whenever $\LL(X) \subsetneq X$ (in particular, whenever $X_{\QQbar}$ contains only finitely many $\PP^{s-1}$'s, since $\dim \PP^{s-1} = s - 1 < 2s - 2 = \dim X$, or when $\LL(X) = \varnothing$, which holds for every general smooth hypersurface of degree $k \ge s + 1$), its complement $U_X = X \setminus \LL(X)$ is a dense open subvariety defined over $\QQ$.
+
+Our geometric main theorem (Theorem~\ref{thm:geom}) establishes that on \emph{every} smooth complex hypersurface $X \subset \PP^{2s-1}$ of degree $k \ge s + 1$, every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a linear subspace $\PP^{s-1} \subset X$ admits a nonzero section in $H^0(W, \omega_W((s-1)H))$ on a smooth projective resolution $W \to Y$, and therefore satisfies $a(Y, H) \le s - 1 < s = a(\PP^{s-1}, H)$. Combining Theorem~\ref{thm:geom} with affine-cone hyperplane slicing and strong Bombieri--Lang over $\QQ$~\cite{OAI} yields a general paucity bound for integer points outside maximal linear subspaces on arbitrary smooth hypersurfaces.
+
+\begin{theorem}[General smooth hypersurface point bound]\label{thm:gen-hyp}
+Let $2 \le s < k$, and let $X = \{F = 0\} \subset \PP^{2s-1}_\QQ$ be any smooth hypersurface of degree $k$ such that $\LL(X) \subsetneq X$ (for instance, whenever $X_{\QQbar}$ contains only finitely many linear subspaces $\PP^{s-1}$). Set $U_X = X \setminus \LL(X)$. Then for every $\epsilon > 0$,
+\begin{equation}\label{eq:gen-hyp}
+\#\{v \in \ZZ^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U_X\} \ll_{X,\epsilon} B^{s-1+\epsilon}.
+\end{equation}
+In particular, if $X_{\QQbar}$ contains no $\PP^{s-1}$, then $\#\{v \in \ZZ^{2s} : 0 < \|v\|_\infty \le B,\ F(v) = 0\} \ll_{X,\epsilon} B^{s-1+\epsilon}$.
+\end{theorem}
+
+Now specialize $X$ to the diagonal Fermat-type hypersurface $\sum_{i=1}^s x_i^k = \sum_{i=1}^s y_i^k$. Let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
 \[
 x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B.
 \]
-Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called \emph{diagonal solutions}; we denote the number of remaining (non-diagonal) solutions by $E_{s,k}(B)$. The paucity conjecture, as recorded for instance in Pierce~\cite[eq.~(5.4)]{Pierce}, asserts that $I_{s,k}(B) = s! B^s + o(B^s)$ as $B \to \infty$.
+Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called \emph{diagonal solutions}; we denote the number of remaining (non-diagonal) solutions by $E_{s,k}(B)$. The paucity conjecture, as recorded in Pierce~\cite[eq.~(5.4)]{Pierce}, asserts that $I_{s,k}(B) = s! B^s + o(B^s)$ as $B \to \infty$. By classifying all $\PP^{s-1} \subset X$ (Proposition~\ref{prop:planes}), Theorem~\ref{thm:gen-hyp} specializes immediately to the full paucity conjecture.
 
-\begin{theorem}\label{thm:main}
+\begin{theorem}[Paucity conjecture for equal sums of like powers]\label{thm:main}
 For fixed integers $2 \le s < k$ and every $\epsilon > 0$, one has
 \begin{equation}\label{eq:main}
 E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}, \qquad
@@ -62,61 +74,84 @@ I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}).
 \end{equation}
 \end{theorem}
 
-Taking $0 < \epsilon < 1$ establishes the paucity conjecture across the entire range $2 \le s < k$ (the boundary case $s = k$ lies outside the conjecture). Throughout this paper, ``critical equality'' refers to subvarieties achieving the maximal Fujita invariant $a(Y, H) = s$.
+Taking $0 < \epsilon < 1$ establishes the paucity conjecture across the entire range $2 \le s < k$ (the critical boundary $s = k$ lies outside the conjecture). Throughout this paper, ``critical equality'' refers to subvarieties achieving the maximal Fujita invariant $a(Y, H) = s$.
+
+Theorem~\ref{thm:main} also has direct consequences for two classical problems of Erd\H{o}s and Graham~\cite[pp.~52--53]{EG80} on distinct sums of like powers (tracked as Erd\H{o}s Problems~\#323 and~\#325 in~\cite{Bloom323, Bloom325}). For integers $k, m \ge 1$ and $x \ge 1$, let
+\[
+f_{k,m}(x) = \#\big\{n \in \ZZ : 0 \le n \le x,\ n = v_1^k + \cdots + v_m^k \text{ for some } v_1, \ldots, v_m \in \ZZ_{\ge 0}\big\}.
+\]
+Erd\H{o}s Problem~\#325 asks whether, for every $k \ge 3$, one has $f_{k,3}(x) \gg_k x^{3/k}$, or at least $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ for every $\epsilon > 0$. Prior to December 2026, the strong bound $f_{k,3}(x) \gg_k x^{3/k}$ was known only for $k \ge 33$ by Browning and Heath-Brown~\cite[Corollary~2]{BHB}, leaving the range $4 \le k \le 32$ open (with only the binary-form bound $f_{k,3}(x) \ge f_{k,2}(x) \gg_k x^{2/k}$ of Erd\H{o}s and Mahler~\cite{EM38} recorded in~\cite{Bloom325}), while for $k = 3$ the best bound was Wooley's $f_{3,3}(x) \gg x^{0.91709477}$~\cite{Wooley15}. Erd\H{o}s Problem~\#323 asks more generally whether $f_{k,k}(x) \gg_{k,\epsilon} x^{1-\epsilon}$ for $k \ge 1$ and $f_{k,m}(x) \gg_{k,m} x^{m/k}$ for $1 \le m < k$.
+
+\begin{corollary}[Erd\H{o}s Problems~\#325 and~\#323]\label{cor:erdos}
+\begin{enumerate}
+\item[(i)] \emph{(Subcritical asymptotic and strong Erd\H{o}s Problem~\#325 for all $k \ge 4$.)} For all integers $1 \le m < k$ and every $\epsilon > 0$,
+\begin{equation}\label{eq:erdos-asymp}
+f_{k,m}(x) = \frac{\Gamma(1 + 1/k)^m}{m!\,\Gamma(1 + m/k)}\, x^{m/k} + O_{k,m,\epsilon}\!\left(x^{(m-1+\epsilon)/k}\right).
+\end{equation}
+In particular, setting $m = 3$ resolves the strong form of \textbf{Erd\H{o}s Problem~\#325} for every integer $k \ge 4$ (closing the entire open range $4 \le k \le 32$):
+\[
+f_{k,3}(x) = \frac{\Gamma(1 + 1/k)^3}{6\,\Gamma(1 + 3/k)}\, x^{3/k} + O_{k,\epsilon}\!\left(x^{(2+\epsilon)/k}\right) \gg_k x^{3/k} \qquad (k \ge 4).
+\]
+\item[(ii)] \emph{(Critical bound and weaker Erd\H{o}s Problem~\#325 across all $k \ge 3$.)} For every integer $k \ge 1$ and every $\epsilon > 0$, one has $f_{k,k}(x) \gg_{k,\epsilon} x^{1-\epsilon}$. In particular, $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ holds for \emph{all} $k \ge 3$ (settling the weaker form of \textbf{Erd\H{o}s Problem~\#325} unconditionally across all $k \ge 3$, leaving only the $\epsilon$-free cubic question $f_{3,3}(x) \gg x$ open), and both parts of \textbf{Erd\H{o}s Problem~\#323} hold.
+\end{enumerate}
+\end{corollary}
 
 \paragraph{Architecture of the proof.}
 Our proof is self-contained modulo classical published theorems of complex algebraic geometry and the Lean-verified strong Bombieri--Lang theorem of~\cite{OAI}:
 \begin{enumerate}
-\item \emph{Fujita invariant gap (Sections~\ref{sec:geom}--\ref{sec:audit}).} Using only standard complex algebraic geometry (resolution of singularities, Kawamata--Viehweg vanishing, Hodge symmetry, and Bertini's theorem), we prove that every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\PP^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$; furthermore, there are only finitely many $\PP^{s-1} \subset X$, and those meeting the positive orthant are precisely the diagonal planes.
-\item \emph{Self-contained point count from strong Bombieri--Lang (Section~\ref{sec:arith}).} Because $X$ is Fano when $s < k < 2s$, Bombieri--Lang cannot be applied to $X$ directly. Following the affine-cone slicing method developed in~\cite{DW-Kstar, CD}, we slice $h$-fold products of affine cones $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes to obtain families of varieties of general type, and combine Abramovich's fibered power theorem~\cite{Abr97, Abr95} with the empty-boundary rational-point case of strong Bombieri--Lang over $\QQ$~\cite[Theorem~C(i)]{OAI} to prove $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ directly in Section~\ref{sec:arith}, without relying on any external open-set point-counting preprint.
+\item \emph{Fujita invariant gap on arbitrary smooth hypersurfaces (Sections~\ref{sec:geom}--\ref{sec:audit}).} Using only standard complex algebraic geometry (resolution of singularities, Kawamata--Viehweg vanishing, Hodge symmetry, and Bertini's theorem), we prove that on any smooth hypersurface $X \subset \PP^{2s-1}$ of degree $k \ge s + 1$, every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\PP^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$; for the diagonal hypersurface, Proposition~\ref{prop:planes} shows via $(k-2)$-th partial derivatives that there are only finitely many $\PP^{s-1} \subset X$, and those meeting the positive orthant are precisely the diagonal planes.
+\item \emph{Self-contained point count and Erd\H{o}s bounds from strong Bombieri--Lang (Section~\ref{sec:arith}).} Because $X$ is Fano when $s < k < 2s$, Bombieri--Lang cannot be applied to $X$ directly. Following the affine-cone slicing method developed in~\cite{DW-Kstar, CD}, we slice $h$-fold products of affine cones $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes to obtain families of varieties of general type, and combine Abramovich's fibered power theorem~\cite{Abr97, Abr95} with the empty-boundary rational-point case of strong Bombieri--Lang over $\QQ$~\cite[Theorem~C(i)]{OAI} to prove Theorems~\ref{thm:gen-hyp} and~\ref{thm:main} and Corollary~\ref{cor:erdos} directly in Section~\ref{sec:arith}, without relying on any external open-set point-counting preprint or on Salberger's dimension growth theorem.
 \end{enumerate}
-The theorem \texttt{OAI.NumberTheory.Vojta.Main.strong\_bombieri\_lang} in~\cite{OAI} (comprising 1,266 Lean modules and 292,878 lines on top of Mathlib \texttt{v4.34.1} with zero extra axioms) has been independently kernel-checked by Sutherland~\cite{Sutherland}. In our companion Lean~4 repository~\cite{LeanRepo}, we import \texttt{OAI.NumberTheory.Vojta.Statements} directly, formally derive weak and strong Bombieri--Lang over $\QQ$ from the \texttt{OAI} interface, and formally verify Proposition~\ref{prop:planes}, Lemma~\ref{lem:vanishing}, the Koszul cohomology chase of Theorem~\ref{thm:geom}, the multivariate grid scaling lemma, and the final asymptotic deduction of Theorem~\ref{thm:main}.
+The theorem \texttt{OAI.NumberTheory.Vojta.Main.strong\_bombieri\_lang} in~\cite{OAI} (1,266 Lean modules and 292,878 lines on Mathlib \texttt{v4.34.1} with zero extra axioms) has been independently kernel-checked by Sutherland~\cite{Sutherland}. In our companion Lean~4 repository~\cite{LeanRepo}, we import \texttt{OAI.NumberTheory.Vojta.Statements} directly, formally derive weak and strong Bombieri--Lang over $\QQ$ from the \texttt{OAI} interface, and formally verify Proposition~\ref{prop:planes}, Lemma~\ref{lem:vanishing}, the Koszul cohomology chase of Theorem~\ref{thm:geom}, the multivariate grid scaling lemma, the paucity asymptotic of Theorem~\ref{thm:main}, and the Erd\H{o}s~\#323 and~\#325 theorems of Corollary~\ref{cor:erdos} (\texttt{erdos\_323\_subcritical}, \texttt{erdos\_323\_critical}, \texttt{erdos\_325\_ge\_four}, and \texttt{erdos\_325\_weaker}).
 
-\paragraph{Relation to concurrent work.}
+\paragraph{Relation to concurrent December 2026 work.}
+Following the December~11, 2026 release of~\cite{OAI}, several concurrent preprints and notes appeared; we record the precise relationships and boundaries:
 \begin{enumerate}
-\item Davidson and Wooley~\cite[Theorem~1.2]{DW-diag} obtain the total upper bound $I_{s,k}(B) = O(B^{s+\epsilon})$ for a single equation with $s < k$, noting on p.~3 that paucity of non-diagonal solutions remains open; an $O(B^{s+\epsilon})$ bound alone does not isolate the main term $s! B^s$.
-\item Chow and Dietmann~\cite{CD} prove general Hardy--Littlewood bounds (Theorem~1.1, which for a single equation requires more variables than $2s$) as well as a general open-set point-counting bound~\cite[Theorem~1.6]{CD} with degree-uniform implied constants. While Theorem~\ref{thm:geom} can also be plugged directly into \cite[Theorem~1.6]{CD} (Remark~\ref{rem:CD}), Section~\ref{sec:arith} gives a complete proof for $(X, U)$ directly from~\cite{OAI} and~\cite{Abr97, Abr95}.
-\item Our differential-form construction is inspired by Davidson and Wooley~\cite[Lemma~4.1]{DW-Fujita}. Under the present parameters, Remark~4.3 of~\cite{DW-Fujita} only shows that certain subvarieties contain large linear spaces, which does not show that they \emph{are} linear spaces. Lemma~\ref{lem:vanishing} resolves this directly on a smooth resolution.
+\item \emph{Fujita invariants on smooth hypersurfaces.} Davidson and Wooley~\cite{DW-Fujita} (\texttt{hexagon:2612.02186v2}, December~15--16, 2026) study $a(Y, H)$ for subvarieties $Y$ of a smooth hypersurface $X \subset \PP^n$ of degree $d$ via the minimal model program, proving Tanimoto's conjecture $a(Y, H) \le n - d$ when $d \le n/2$ and when $X$ is \emph{general} with $d \le n - 2$ (and analyzing the next two degrees beyond $n/2$). Our differential-form setup is inspired by~\cite[Lemma~4.1]{DW-Fujita}, where Remark~4.3 only shows under the present parameters that high-invariant subvarieties \emph{contain} large linear spaces rather than \emph{being} linear spaces. In our setting $n = 2s - 1$ and $d = k \ge s + 1 > n/2$, special smooth hypersurfaces containing $(s-1)$-planes (such as Fermat hypersurfaces) and arbitrary degrees $k \ge 2s - 2$ lie outside both regimes of~\cite{DW-Fujita}. Lemma~\ref{lem:vanishing} and Theorem~\ref{thm:geom} establish the sharp universal threshold $a(Y, H) \le s - 1$ outside $\PP^{s-1} \subset X$ for \emph{arbitrary} smooth hypersurfaces of \emph{all} degrees $k \ge s + 1$, without assuming $X$ is general and without using the MMP.
+\item \emph{Diagonal systems and Birch-type bounds.} Davidson and Wooley~\cite[Theorem~1.2]{DW-diag} (\texttt{hexagon:2612.01303v1}) prove the total upper bound $I_{s,k}(B) = O(B^{s+\epsilon})$ for $s < k$, noting on p.~3 that paucity of non-diagonal solutions is not addressed there. Chow and Dietmann~\cite{CD} (\texttt{hexagon:2612.01280v3}) establish general Birch bounds (requiring more than $2s$ variables for a single equation) and an open-set point-counting theorem~\cite[Theorem~1.6]{CD}; while Theorem~\ref{thm:geom} can also be substituted into~\cite[Theorem~1.6]{CD} (Remark~\ref{rem:CD}), Section~\ref{sec:arith} proves Theorem~\ref{thm:gen-hyp} directly from~\cite{OAI} and~\cite{Abr97, Abr95}.
+\item \emph{Erd\H{o}s Problems~\#323 and~\#325 and diagonal block specialization.} In concurrent GitHub notes posted on December~12--15, 2026, Liu~\cite{Liu} independently proved the diagonal paucity bound of Theorem~\ref{thm:main}, Erd\H{o}s Problem~\#323 (\texttt{JSP-000269.md}), and the weaker bound $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ for Erd\H{o}s Problem~\#325 (\texttt{Erdos-325-weaker.md}), along with a Lean~4 proof (\texttt{erdos-323-lean}) of the two lower-bound statements of Erd\H{o}s~\#323 via a sieve and arithmetic Jacobian rank estimate. Three substantive differences separate our results from~\cite{Liu}:
+\begin{enumerate}
+\item[(a)] Liu's written proof exploits the additive separation of variables in $\sum x_i^k = \sum y_i^k$---fixing $s - 1$ variables, adjoining $k - s - 1$ dummy $k$-th powers to invoke~\cite[Lemma~4.1]{DW-Kstar} on all $\binom{2s}{s+1}$ coordinate blocks of size $s + 1$, and then invoking Salberger's determinant-method dimension growth theorem~\cite{Salberger} on degree-$\ge 2$ components of dimension $s - 1$. That coordinate-block reduction applies only to diagonal equations, whereas Theorem~\ref{thm:geom} and Theorem~\ref{thm:gen-hyp} hold for \emph{arbitrary} smooth hypersurfaces $X \subset \PP^{2s-1}$ of degree $k \ge s + 1$ and do not use Salberger's theorem.
+\item[(b)] Neither~\cite{Liu} (\texttt{Erdos-325-weaker.md}) nor the Erd\H{o}s problem catalogs~\cite{Bloom325} recorded that the subcritical case $m = 3 < k$ settles the \emph{strong} conjecture $f_{k,3}(x) \gg_k x^{3/k}$ (and its Gamma asymptotic) of Erd\H{o}s Problem~\#325 across the entire previously open range $4 \le k \le 32$ below Browning--Heath-Brown's $k \ge 33$ threshold~\cite{BHB}.
+\item[(c)] Liu's Lean~4 branch proves only the \texttt{=O[atTop]} lower bounds for Erd\H{o}s~\#323 via sieved bounded-multiplicity boxes (leaving the paucity asymptotic and Erd\H{o}s~\#325 unformalized), whereas~\cite{LeanRepo} formalizes the Fujita-gap cohomology chain, the paucity asymptotic~\eqref{eq:main}, and both the strong ($k \ge 4$) and weaker ($k \ge 3$) theorems for Erd\H{o}s Problem~\#325.
+\end{enumerate}
 \end{enumerate}
 
-\section{The Geometric Theorem and Maximal Linear Subspaces}\label{sec:geom}
+\section{The Geometric Theorem on Arbitrary Smooth Hypersurfaces and Maximal Linear Subspaces}\label{sec:geom}
 
-Let $V = \CC^{2s}$, and let $\PP(V) \simeq \PP^{2s-1}$ parameterize lines in $V$. Consider the projective hypersurface
-\[
-X = \{F = 0\} \subset \PP^{2s-1}, \qquad
-F(x, y) = \sum_{i=1}^s x_i^k - \sum_{i=1}^s y_i^k.
-\]
-The defining polynomial $F$ has coefficients in $\QQ$. Since $k \ge 3$, its partial derivatives have no common projective zero, so $X$ is smooth. Because $2s - 1 \ge 3$, any two hypersurface components of positive degree would intersect and any multiple component would violate smoothness; hence $X$ is geometrically integral. Set $n = \dim X = 2s - 2$ and $\iota = 2s - k$, so that $K_X = -\iota H$, where $H$ denotes the hyperplane class. Put
-\[
-a_0 = s - 1, \qquad
-\LL = \bigcup_{\Lambda \simeq \PP^{s-1},\ \Lambda \subset X} \Lambda, \qquad
-U = X \setminus \LL.
-\]
+Let $V = \CC^{2s}$, and let $\PP(V) \simeq \PP^{2s-1}$ parameterize lines in $V$. Throughout Sections~\ref{sec:geom}--\ref{sec:proof-geom}, let $X = \{F = 0\} \subset \PP^{2s-1}$ be \emph{any} smooth projective hypersurface of degree $k \ge s + 1$ ($s \ge 2$) over $\CC$. Because $2s - 1 \ge 3$, any two hypersurface components of positive degree would intersect and any multiple component would violate smoothness; hence $X$ is irreducible. Set $n = \dim X = 2s - 2$, $\iota = 2s - k$, and $a_0 = s - 1$, so that $K_X = -\iota H$, where $H$ denotes the hyperplane class.
 
 For any positive-dimensional integral closed subvariety $Y \subseteq X$, choose a smooth projective resolution $W \to Y$, write $f \colon W \to X$ for the composite morphism, and continue to write $H = f^*\OO_X(1)$. Recall that the \emph{Fujita invariant} is defined by
 \[
 a(Y, H) = \inf\{t \in \RR : K_W + t H \text{ is pseudoeffective}\},
 \]
-where a divisor class is pseudoeffective if its numerical class lies in the closure of the effective cone. We prove the following sharper effective non-vanishing statement.
+where a divisor class is pseudoeffective if its numerical class lies in the closure of the effective cone. We prove the following universal effective non-vanishing theorem.
 
-\begin{theorem}\label{thm:geom}
-Let $2 \le s < k$, and let $Y \subseteq X$ be any positive-dimensional integral closed subvariety with smooth projective resolution $W \to Y$. Then
+\begin{theorem}[Fujita invariant gap on arbitrary smooth hypersurfaces]\label{thm:geom}
+Let $2 \le s < k$, let $X \subset \PP^{2s-1}$ be any smooth complex projective hypersurface of degree $k$, and let $Y \subseteq X$ be any positive-dimensional integral closed subvariety with smooth projective resolution $W \to Y$. Then
 \begin{equation}\label{eq:nonvanish}
 Y \text{ is not a }\PP^{s-1}\text{ contained in }X
 \quad\Longrightarrow\quad
 H^0(W, \omega_W(a_0 H)) \ne 0.
 \end{equation}
-In particular, $a(Y, H) \le s - 1$ whenever $Y$ is not a $\PP^{s-1} \subset X$, whereas $a(\PP^{s-1}, H) = s$.
+In particular, $a(Y, H) \le s - 1$ whenever $Y$ is not a $\PP^{s-1} \subset X$, whereas $a(\PP^{s-1}, H) = s$ for every linear subspace $\PP^{s-1} \subset X$.
 \end{theorem}
 
-Theorem~\ref{thm:geom} includes the case $Y = X$ and applies without assuming that $Y$ is smooth or normal.
+Theorem~\ref{thm:geom} includes the case $Y = X$ and applies without assuming that $X$ is diagonal or general, or that $Y$ is smooth or normal.
+
+For the diagonal equal-sums hypersurface, we now classify all maximal linear subspaces explicitly. Let
+\[
+X_{\mathrm{diag}} = \{F_{\mathrm{diag}} = 0\} \subset \PP^{2s-1}_\QQ, \qquad
+F_{\mathrm{diag}}(x, y) = \sum_{i=1}^s x_i^k - \sum_{i=1}^s y_i^k,
+\]
+whose partial derivatives have no common projective zero since $k \ge 3$, so $X_{\mathrm{diag}}$ is smooth and geometrically integral. Put $\LL = \LL(X_{\mathrm{diag}})$ and $U = X_{\mathrm{diag}} \setminus \LL$.
 
 \begin{proposition}[Classification of linear subspaces]\label{prop:planes}
 Let $2 \le s < k$.
 \begin{enumerate}
-\item[(i)] Every linear subspace $\PP^d \subset X$ satisfies $d \le s - 1$.
-\item[(ii)] There are only finitely many $\PP^{s-1} \subset X$, all defined over $\QQbar$, and their union $\LL$ is defined over $\QQ$ (so $U$ is an open subvariety defined over $\QQ$).
-\item[(iii)] A projective point $[x : y] \in X(\QQ)$ represented by a vector $(x, y) \in \ZZ_{>0}^{2s}$ with all positive coordinates lies in $U$ if and only if $(x, y)$ is a non-diagonal solution.
+\item[(i)] Every linear subspace $\PP^d \subset X$ on any smooth hypersurface $X \subset \PP^{2s-1}$ of degree $k$ satisfies $d \le s - 1$.
+\item[(ii)] On $X_{\mathrm{diag}}$, there are only finitely many $\PP^{s-1} \subset (X_{\mathrm{diag}})_{\QQbar}$, all defined over $\QQbar$, and their union $\LL$ is a proper closed subset defined over $\QQ$ (so $U = X_{\mathrm{diag}} \setminus \LL$ is a dense open subvariety defined over $\QQ$).
+\item[(iii)] A projective point $[x : y] \in X_{\mathrm{diag}}(\QQ)$ represented by a vector $(x, y) \in \ZZ_{>0}^{2s}$ with all positive coordinates lies in $U$ if and only if $(x, y)$ is a non-diagonal solution.
 \end{enumerate}
 \end{proposition}
 
@@ -278,9 +313,9 @@ In an earlier draft, critical equality $a(Y, H) = s$ was analyzed by running the
 \end{enumerate}
 Our proof in Sections~\ref{sec:vanishing}--\ref{sec:proof-geom} dispenses entirely with these three steps, with ACC for thresholds, and with the minimal model program.
 
-\section{From the Fujita Gap to Non-Diagonal Point Bounds}\label{sec:arith}
+\section{From the Fujita Gap to Point Bounds and Erd\H{o}s Problems~\#323 and~\#325}\label{sec:arith}
 
-We now deduce the non-diagonal bound $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ and the asymptotic formula \eqref{eq:main} directly from Theorem~\ref{thm:geom}, Proposition~\ref{prop:planes}, Abramovich's theorems~\cite{Abr97, Abr95}, and the strong Bombieri--Lang theorem of~\cite{OAI}, following the affine-cone slicing strategy of~\cite{DW-Kstar, CD}.
+We now deduce Theorem~\ref{thm:gen-hyp}, Theorem~\ref{thm:main}, and Corollary~\ref{cor:erdos} directly from Theorem~\ref{thm:geom}, Proposition~\ref{prop:planes}, Abramovich's theorems~\cite{Abr97, Abr95}, and the strong Bombieri--Lang theorem of~\cite{OAI}, following the affine-cone slicing strategy of~\cite{DW-Kstar, CD}.
 
 \subsection{Bombieri--Lang over $\QQ$ from the \texttt{OAI} Vojta formalization}\label{subsec:BL}
 
@@ -340,7 +375,7 @@ Since $a \ge 1$, the right-hand side is pseudoeffective, so $K_P + (l - 1)L = (K
 
 \subsection{From slices to rational points and all integer vectors}\label{app:A4}
 
-Set $a = s - 1 \ge 1$, and define the multiplicative height $\htop([v])$ on $\PP^{2s-1}(\QQ)$ as $\|v\|_\infty$ for a primitive integer representative $v \in \ZZ^{2s}$. Suppose $N_U(B) = \#\{x \in U(\QQ) : \htop(x) \le B\}$ does not satisfy $O(B^{a+\epsilon})$. Then there exist $B_i \to \infty$ and finite subsets $A_i \subset U(\QQ)$ of height $\le B_i$ with $|A_i|/B_i^{a+\epsilon} \to \infty$. Applying \S\ref{app:A1} with $D_i = X$ produces $Y_i, S_i$ and a parameter space $T$ whose geometric generic fiber $Y$ meets $U$. Embedding $\overline{K(T)} \hookrightarrow \CC$, Theorem~\ref{thm:geom} and flat base change give $H^0(\widetilde{Y}, K_{\widetilde{Y}} + aH) \ne 0$.
+Let $X = \{F = 0\} \subset \PP^{2s-1}_\QQ$ ($2 \le s < k$) be any smooth hypersurface of degree $k$ with $\LL(X) \subsetneq X$, and write $U_X = X \setminus \LL(X)$. Set $a = s - 1 \ge 1$, and define the multiplicative height $\htop([v])$ on $\PP^{2s-1}(\QQ)$ as $\|v\|_\infty$ for a primitive integer representative $v \in \ZZ^{2s}$. Suppose $N_{U_X}(B) = \#\{x \in U_X(\QQ) : \htop(x) \le B\}$ does not satisfy $O(B^{a+\epsilon})$. Then there exist $B_i \to \infty$ and finite subsets $A_i \subset U_X(\QQ)$ of height $\le B_i$ with $|A_i|/B_i^{a+\epsilon} \to \infty$. Applying \S\ref{app:A1} with $D_i = X$ produces $Y_i, S_i$ and a parameter space $T$ whose geometric generic fiber $Y$ meets $U_X$ (and hence is not contained in $\LL(X)$, so $Y$ is not a $\PP^{s-1} \subset X$). Embedding $\overline{K(T)} \hookrightarrow \CC$, Theorem~\ref{thm:geom} and flat base change give $H^0(\widetilde{Y}, K_{\widetilde{Y}} + aH) \ne 0$.
 
 Any projective variety of dimension $m$ and bounded degree contains $O(B^{m+1})$ rational points of height $\le B$ (by inductively slicing each positive-dimensional component of its affine cone along a nonconstant coordinate in $[-B, B]$ and applying Bézout's theorem). Hence $m + 1 > a + \epsilon$. Fix an integer $h \ge 1$ with $2/h < \epsilon$, and put $l = ha + 2$. Then
 \[
@@ -362,26 +397,55 @@ Extract a block-multihomogeneous component $G_i$ of $Q_i$ that does not vanish i
 \[
 (1 - o(1)) |S_i|^h \ll B_i^l \quad\Longrightarrow\quad |S_i| \ll B_i^{a + 2/h},
 \]
-contradicting $|S_i| \gg |A_i|$ and $2/h < \epsilon$. Thus $N_U(B) \ll B^{a+\epsilon}$.
+contradicting $|S_i| \gg |A_i|$ and $2/h < \epsilon$. Thus $N_{U_X}(B) \ll_{X,\epsilon} B^{a+\epsilon}$.
 
-Finally, every point in $U(\QQ)$ has two opposite primitive integer representatives. Grouping all nonzero integer vectors $v \in \ZZ^{2s}$ with $\|v\|_\infty \le B$ and $[v] \in U$ by $d = \gcd(v_1, \ldots, v_{2s})$ gives at most
+Finally, every point in $U_X(\QQ)$ has two opposite primitive integer representatives. Grouping all nonzero integer vectors $v \in \ZZ^{2s}$ with $\|v\|_\infty \le B$ and $[v] \in U_X$ by $d = \gcd(v_1, \ldots, v_{2s})$ gives at most
 \begin{equation}\label{eq:CD}
-\#\{v \in \ZZ^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U\}
-\le 2 \sum_{1 \le d \le B} N_U(B/d) \ll_{s,k,\epsilon} B^{a+\epsilon} \sum_{d \ge 1} d^{-(a+\epsilon)} \ll_{s,k,\epsilon} B^{s-1+\epsilon},
+\#\{v \in \ZZ^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U_X\}
+\le 2 \sum_{1 \le d \le B} N_{U_X}(B/d) \ll_{X,\epsilon} B^{a+\epsilon} \sum_{d \ge 1} d^{-(a+\epsilon)} \ll_{X,\epsilon} B^{s-1+\epsilon},
 \end{equation}
-where the series converges even for $s = 2$ since $a + \epsilon = 1 + \epsilon > 1$. By Proposition~\ref{prop:planes}(iii), every non-diagonal positive integer solution lies in the set on the left-hand side of \eqref{eq:CD}, proving $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$.
+where the series converges even for $s = 2$ since $a + \epsilon = 1 + \epsilon > 1$. When $\LL(X) = \varnothing$, $U_X = X$ and \eqref{eq:CD} bounds all nonzero integer solutions to $F(v) = 0$. This proves Theorem~\ref{thm:gen-hyp}.
 
-For the diagonal solutions, set $M = \lfloor B \rfloor$. There are $M(M - 1)\cdots(M - s + 1)$ choices of $s$ pairwise distinct integers in $\{1, \ldots, M\}$ for $(x_1, \ldots, x_s)$, each admitting $s!$ ordered diagonal pairings $(y_1, \ldots, y_s)$, whereas tuples with a repeated entry number $O_s(M^{s-1})$ and admit at most $s!$ pairings each. Hence
+Specializing now to $X = X_{\mathrm{diag}}$ and $U = X_{\mathrm{diag}} \setminus \LL$, Proposition~\ref{prop:planes}(ii)--(iii) shows that $\LL \subsetneq X_{\mathrm{diag}}$ and that every non-diagonal positive integer solution lies in the set on the left-hand side of \eqref{eq:CD}, proving $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$. For the diagonal solutions, set $M = \lfloor B \rfloor$. There are $M(M - 1)\cdots(M - s + 1)$ choices of $s$ pairwise distinct integers in $\{1, \ldots, M\}$ for $(x_1, \ldots, x_s)$, each admitting $s!$ ordered diagonal pairings $(y_1, \ldots, y_s)$, whereas tuples with a repeated entry number $O_s(M^{s-1})$ and admit at most $s!$ pairings each. Hence
 \[
 I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1}),
 \]
 and adding $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ completes the proof of Theorem~\ref{thm:main}. \qed
 
 \begin{remark}\label{rem:CD}
-One can also obtain \eqref{eq:CD} with implied constants depending only on $(2s, k, \epsilon)$ by substituting Theorem~\ref{thm:geom} and Proposition~\ref{prop:planes} directly into Theorem~1.6 of Chow and Dietmann~\cite{CD} (version~3). The proof in \S\S\ref{subsec:BL}--\ref{app:A4} keeps Theorem~\ref{thm:main} independent of~\cite{CD}.
+One can also obtain \eqref{eq:CD} with implied constants depending only on $(2s, k, \epsilon)$ by substituting Theorem~\ref{thm:geom} directly into Theorem~1.6 of Chow and Dietmann~\cite{CD} (version~3). The proof in \S\S\ref{subsec:BL}--\ref{app:A4} keeps Theorems~\ref{thm:gen-hyp} and~\ref{thm:main} independent of~\cite{CD}.
 \end{remark}
 
-\begin{thebibliography}{11}
+\subsection{Proof of Corollary~\ref{cor:erdos} (Erd\H{o}s Problems~\#325 and~\#323)}\label{subsec:erdos}
+
+\begin{proof}[Proof of Corollary~\ref{cor:erdos}]
+(i) For $m = 1$, $f_{k,1}(x) = \lfloor x^{1/k} \rfloor + 1 = x^{1/k} + O(1)$, matching \eqref{eq:erdos-asymp} since $\Gamma(1 + 1/k)/\Gamma(1 + 1/k) = 1$. Assume henceforth that $2 \le m < k$, and put $P = x^{1/k}$. Every ordered positive integer tuple $(t_1, \ldots, t_m) \in \ZZ_{>0}^m$ satisfying $t_1^k + \cdots + t_m^k \le x$ has unit cube $\prod_{i=1}^m [t_i - 1, t_i]$ contained in the positive orthant $\mathcal{B}_m(P) = \{u \in \RR_{\ge 0}^m : u_1^k + \cdots + u_m^k \le P^k\}$, while these unit cubes cover $\mathcal{B}_m(P - m^{1/k})$ when $P \ge m^{1/k}$ (since $\|u + (1,\ldots,1)\|_k \le \|u\|_k + m^{1/k}$ by Minkowski's inequality). Substituting $w_i = (u_i/P)^k$ in the Dirichlet simplex integral gives
+\[
+\operatorname{Vol}(\mathcal{B}_m(P)) = V_{k,m} P^m, \qquad
+V_{k,m} = \frac{\Gamma(1 + 1/k)^m}{\Gamma(1 + m/k)},
+\]
+so the number of ordered positive representations of integers $n \le x$ is $V_{k,m} P^m + O_{k,m}(P^{m-1})$. Removing the $O_m(P^{m-1})$ positive tuples with a repeated coordinate and dividing by $m!$ shows that the number of \emph{unordered} positive $m$-tuples $\{t_1, \ldots, t_m\}$ with $\sum_{i=1}^m t_i^k \le x$ is
+\[
+\mathcal{U}_{k,m}(x) = \frac{V_{k,m}}{m!} P^m + O_{k,m}(P^{m-1}).
+\]
+For each integer $n \le x$ admitting $r(n) \ge 1$ distinct unordered positive representations, the excess $r(n) - 1$ satisfies $r(n) - 1 \le r(n)(r(n) - 1)$, and every ordered pair of \emph{distinct} unordered representations of $n$ contributes at least one ordered non-diagonal solution to $x_1^k + \cdots + x_m^k = y_1^k + \cdots + y_m^k$ with $1 \le x_i, y_i \le \lfloor P \rfloor$. Summing over $n \le x$ and applying Theorem~\ref{thm:main} bounds the total collision excess by
+\[
+\sum_{\substack{n \le x \\ r(n) \ge 1}} (r(n) - 1) \le E_{m,k}(\lfloor P \rfloor) \ll_{k,m,\epsilon} P^{m-1+\epsilon} = x^{(m-1+\epsilon)/k}.
+\]
+Finally, representations $n = v_1^k + \cdots + v_m^k \le x$ in which at least one $v_i = 0$ take at most $1 + f_{k,m-1}(x) \le 1 + (\lfloor P \rfloor + 1)^{m-1} = O_m(P^{m-1})$ distinct values. Combining these estimates proves \eqref{eq:erdos-asymp}. Setting $m = 3$ for any $k \ge 4$ yields $f_{k,3}(x) = \frac{1}{6} V_{k,3} x^{3/k} + O_{k,\epsilon}(x^{(2+\epsilon)/k}) \gg_k x^{3/k}$, resolving the strong form of Erd\H{o}s Problem~\#325 for all $k \ge 4$ (and in particular across $4 \le k \le 32$). (An elementary second-moment deduction of the lower bound $f_{k,m}(x) \gg_{k,m} x^{m/k}$ directly from $I_{m,k}(B) \ll_{k,m} B^m$ is also formalized in \texttt{WaringPaucity/Erdos323\_325.lean} as \texttt{erdos\_323\_subcritical} and \texttt{erdos\_325\_ge\_four}.)
+
+(ii) For $m = k = 1$, $f_{1,1}(x) = \lfloor x \rfloor + 1 \gg x$. For $m = k = 2$, Landau's theorem ($f_{2,2}(x) \sim c x / \sqrt{\log x}$) or the elementary divisor bound $r_2(n) \le 4\tau(n) \ll_\epsilon n^\epsilon$ immediately gives $f_{2,2}(x) \gg_\epsilon x^{1-\epsilon}$. For $m = k \ge 3$ and $x \ge k \cdot 2^k$, set $B = \lfloor (x/k)^{1/k} \rfloor \ge \frac{1}{2}(x/k)^{1/k} \ge 1$, and let $r_B(n) = \#\{t \in \{1, \ldots, B\}^k : t_1^k + \cdots + t_k^k = n\}$. Every tuple in $\{1, \ldots, B\}^k$ has sum $\le k B^k \le x$, while $\sum_{n \le x} r_B(n) = B^k$ and $\sum_{n \le x} r_B(n)^2 = I_{k,k}(B)$. By Cauchy--Schwarz,
+\[
+B^{2k} = \Big(\sum_{n \le x} r_B(n)\Big)^2 \le f_{k,k}(x) \sum_{n \le x} r_B(n)^2 = f_{k,k}(x)\, I_{k,k}(B).
+\]
+By Hypothesis $K^*$ ($I_{k,k}(B) \ll_{k,\delta} B^{k+\delta}$ for every $\delta > 0$, deduced from weak Bombieri--Lang over $\QQ$ in~\cite[Theorem~1.2]{DW-Kstar} and~\cite{CD}, and therefore unconditional via~\cite{OAI}), taking $\delta = k\epsilon$ gives $I_{k,k}(B) \ll_{k,\epsilon} B^{k + k\epsilon}$ and hence
+\[
+f_{k,k}(x) \ge \frac{B^{2k}}{I_{k,k}(B)} \gg_{k,\epsilon} B^{k - k\epsilon} \gg_{k,\epsilon} x^{1 - \epsilon},
+\]
+formalized in Lean~4 as \texttt{erdos\_323\_critical}. Combining $f_{3,3}(x) \gg_\epsilon x^{1-\epsilon}$ at $k = 3$ with $f_{k,3}(x) \gg_k x^{3/k} \ge x^{3/k-\epsilon}$ for $k \ge 4$ from~(i) establishes $f_{k,3}(x) \gg_{k,\epsilon} x^{3/k-\epsilon}$ for all $k \ge 3$ (formalized in Lean~4 as \texttt{erdos\_325\_weaker}).
+\end{proof}
+
+\begin{thebibliography}{18}
 
 \bibitem{Pierce}
 L.~B.~Pierce, \emph{On discrete fractional integral operators and mean values of Weyl sums}, Bull.\ Lond.\ Math.\ Soc.\ \textbf{43} (2011), no.~3, 597--612 (\href{https://arxiv.org/abs/1005.4052}{arXiv:1005.4052}), \S5.1, eqs.~(5.3)--(5.4).
@@ -396,7 +460,7 @@ OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, OpenAI Math Release
 M.~Davidson and T.~D.~Wooley, \emph{Bombieri--Lang and the main conjecture for systems of diagonal equations}, Hexagon preprint \href{https://hexagonmath.org/2612.01303v1}{hexagon:2612.01303v1} (December 12, 2026), Theorem~1.2 and p.~3.
 
 \bibitem{DW-Kstar}
-M.~Davidson and T.~D.~Wooley, \emph{Bombieri--Lang, Hypothesis $K^*$, and Waring's problem}, Hexagon preprint \href{https://hexagonmath.org/2612.01182v2}{hexagon:2612.01182v2} (December 11, 2026; v2 revised December 16, 2026), \S2, Proposition~2.1 and Lemmas~2.2--2.3.
+M.~Davidson and T.~D.~Wooley, \emph{Bombieri--Lang, Hypothesis $K^*$, and Waring's problem}, Hexagon preprint \href{https://hexagonmath.org/2612.01182v2}{hexagon:2612.01182v2} (December 11, 2026; v2 revised December 16, 2026), Theorem~1.2, \S2 Proposition~2.1, Lemmas~2.2--2.3, and Lemma~4.1.
 
 \bibitem{DW-Fujita}
 M.~Davidson and T.~D.~Wooley, \emph{Fujita invariants of subvarieties of hypersurfaces}, Hexagon preprint \href{https://hexagonmath.org/2612.02186v2}{hexagon:2612.02186v2} (December 15, 2026; v2 revised December 16, 2026), Lemma~2.1, Proposition~3.1, Lemmas~4.1--4.2, Remark~4.3.
@@ -413,8 +477,32 @@ A.~K.~Sengupta, \emph{Manin's conjecture and the Fujita invariant of finite cove
 \bibitem{Sutherland}
 A.~V.~Sutherland, \emph{Vojta's conjecture and strong Bombieri--Lang: verification status}, \url{https://math.mit.edu/~drew/vojta/} (December 15, 2026; see also \texttt{TruncatedVojta.lean}).
 
+\bibitem{EG80}
+P.~Erd\H{o}s and R.~L.~Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, Vol.~28, Universit\'e de Gen\`eve, Geneva, 1980, pp.~52--53.
+
+\bibitem{EM38}
+P.~Erd\H{o}s and K.~Mahler, \emph{On the number of integers which can be represented by a binary form}, J.\ Lond.\ Math.\ Soc.\ \textbf{13} (1938), no.~2, 134--139.
+
+\bibitem{BHB}
+T.~D.~Browning and D.~R.~Heath-Brown, \emph{The density of rational points on non-singular hypersurfaces, I}, Invent.\ Math.\ \textbf{157} (2004), no.~3, 553--602, Corollary~2.
+
+\bibitem{Wooley15}
+T.~D.~Wooley, \emph{Sums of three cubes, II}, Acta Arith.\ \textbf{170} (2015), no.~1, 73--100.
+
+\bibitem{Bloom323}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem~\#323}, \url{https://www.erdosproblems.com/323} and \url{https://erdosproblems.ai/problems/323} (accessed December 22, 2026).
+
+\bibitem{Bloom325}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem~\#325}, \url{https://www.erdosproblems.com/325} and \url{https://erdosproblems.ai/problems/325} (accessed December 22, 2026).
+
+\bibitem{Liu}
+P.~Liu, \emph{Equal sums of like powers below the critical moment} (\texttt{JSP-000269.md}) and \emph{A lower bound for sums of three like powers} (\texttt{Erdos-325-weaker.md}), GitHub repository \url{https://github.com/peilinliu66-dev/number-theory-notes} (December 12--15, 2026; branch \texttt{erdos-323-lean}).
+
+\bibitem{Salberger}
+P.~Salberger, \emph{Counting rational points on projective varieties}, Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{126} (2023), no.~4, 1099--1144.
+
 \bibitem{LeanRepo}
-H.~Zhou, \emph{Companion Lean~4 + Mathlib formalization for the Waring paucity conjecture}, \url{https://github.com/skyvegetable666/waring-paucity-lean} (2026).
+H.~Zhou, \emph{Lean~4 + Mathlib formalization of Fujita invariant gaps, the Waring paucity conjecture, and Erd\H{o}s Problems~\#323 and~\#325}, \url{https://github.com/skyvegetable666/waring-paucity-lean} (2026).
 
 \end{thebibliography}
 

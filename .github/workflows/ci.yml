@@ -27,7 +27,7 @@ jobs:
 
       - name: Verify zero sorry and zero custom axioms (source + kernel)
         run: |
-          ! grep -rnE '\bsorry\b|\baxiom\b' WaringPaucity/ WaringPaucity.lean
+          ! grep -rnE '\bsorry\b|\baxiom\b' OAI/ WaringPaucity/ OAI.lean WaringPaucity.lean
           cat << 'EOF' > /tmp/check_axioms.lean
           import WaringPaucity
           #print axioms WaringPaucity.smooth_diagForm
@@ -38,7 +38,9 @@ jobs:
           #print axioms WaringPaucity.diag_card_asymptotic
           #print axioms WaringPaucity.primitive_to_all_sum_bound
           #print axioms WaringPaucity.exists_grid_eval_ne_zero
-          #print axioms WaringPaucity.waring_paucity_asymptotic
+          #print axioms WaringPaucity.strong_bombieri_lang_over_Q
+          #print axioms WaringPaucity.weak_bombieri_lang_over_Q
+          #print axioms WaringPaucity.waring_paucity_from_oai
           EOF
           OUT=$(lake env lean /tmp/check_axioms.lean)
           echo "$OUT"

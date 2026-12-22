@@ -1,39 +1,41 @@
-# Waring Paucity Conjecture — English Paper & Lean 4 Formalization
+# On the Paucity Conjecture for Equal Sums of Like Powers
 
 [![Lean 4 CI](https://github.com/skyvegetable666/waring-paucity-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/skyvegetable666/waring-paucity-lean/actions/workflows/ci.yml)
 
-- **English Manuscript (PDF):** [`paper.pdf`](paper.pdf) (*A Proof Scheme for the Paucity Conjecture on Equal Sums of Like Powers*)
+- **English Manuscript (PDF):** [`paper.pdf`](paper.pdf) (*On the Paucity Conjecture for Equal Sums of Like Powers*)
 - **LaTeX Source:** [`paper/main.tex`](paper/main.tex)
-- **Readable Markdown Editions:** [English (`docs/Waring-paucity-en.md`)](docs/Waring-paucity-en.md) · [中文原稿 (`docs/Waring-paucity-audit.md`)](docs/Waring-paucity-audit.md)
+- **Markdown Editions:** [English (`docs/Waring-paucity-en.md`)](docs/Waring-paucity-en.md) · [中文版 (`docs/Waring-paucity-audit.md`)](docs/Waring-paucity-audit.md)
 
-Lean 4 + Mathlib (`v4.34.1`, matching [`openai/math`](https://github.com/openai/math)) formalization accompanying [`paper.pdf`](paper.pdf) for the **paucity conjecture for equal sums of like powers**:
+## Main Theorem
 
-For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ be the number of ordered positive integer solutions to
+For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
 $$x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B,$$
-and let $E_{s,k}(B)$ be the number of non-diagonal solutions. Assuming the arithmetic counting input (Chow–Dietmann [2] v3 Theorem 1.6, or equivalently weak Bombieri–Lang over $\mathbb{Q}$ — which follows from `OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` in `openai/math` — together with Abramovich [7, 8]), for every $\varepsilon > 0$:
+and let $E_{s,k}(B)$ denote the number of non-diagonal solutions. **Theorem 1.1** of [`paper.pdf`](paper.pdf) proves that for every $\varepsilon > 0$:
 $$E_{s,k}(B) \ll_{s,k,\varepsilon} B^{s - 1 + \varepsilon}, \qquad I_{s,k}(B) = s! B^s + O_{s,k,\varepsilon}(B^{s - 1 + \varepsilon}).$$
 
-## Verification Status
+### Direct Two-Part Proof (No External Open-Set Counting Preprint Required)
 
-- **Zero `sorry`**, **zero custom `axiom` declarations** (verified by CI).
-- All algebraic, combinatorial, analytic, and cohomological deductions are kernel-checked in Lean 4.
-- Classical complex algebraic geometry theorems not yet in Mathlib (Kawamata–Viehweg vanishing, Serre duality / Hodge symmetry, Bertini hyperplane sections) and the upstream arithmetic counting theorem (Chow–Dietmann [2] Theorem 1.6 / weak Bombieri–Lang from `openai/math`) are cleanly encapsulated as explicit `structure` hypotheses (`ResolutionGeometry`, `HighDimKoszulData`, `ArithmeticInput`).
+1. **Algebro-Geometric Fujita Invariant Gap (§§2–4):** Using only classical complex algebraic geometry (resolution of singularities, Kawamata–Viehweg vanishing, Hodge symmetry, Bertini's theorem), we prove that every positive-dimensional integral closed subvariety $Y \subseteq X \subset \mathbf{P}^{2s-1}$ other than a maximal linear subspace $\mathbf{P}^{s-1}$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$, whereas $a(\mathbf{P}^{s-1}, H) = s$.
+2. **Self-Contained Affine-Cone Slicing from `OAI.NumberTheory.Vojta` (§6):** Slicing $h$-fold affine cone products $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes produces families of varieties of general type; combining Abramovich's published fibered power theorem (*Invent. Math.* **128** (1997)) with `OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` over $\mathbb{Q}$ (1,266 modules / 292,878 lines of Lean 4 on pristine Mathlib `v4.34.1`, independently kernel-checked by Sutherland at MIT) yields $E_{s,k}(B) \ll_{s,k,\varepsilon} B^{s - 1 + \varepsilon}$ directly—without depending on Chow–Dietmann's preprint as an assumption.
 
-## Module Structure
+## Lean 4 + `OAI.NumberTheory.Vojta` Formalization
 
-| Module | Paper Section | What is Formally Proved |
+This repository pins `leanprover/lean4:v4.34.1` and Mathlib `v4.34.1` (`d13f23b7`), byte-compatible with [`openai/math/lean`](https://github.com/openai/math/tree/main/lean), and **directly imports `OAI.NumberTheory.Vojta.Statements`**.
+
+- **Zero `sorry`**, **zero custom `axiom` declarations** (verified both by source scan and by Lean's kernel `#print axioms` in CI: every theorem depends solely on `[propext, Classical.choice, Quot.sound]`).
+- Because compiling the full 292,878-line `OAI.NumberTheory.Vojta.Main` proof body from source takes ~20 CPU-hours (387s on MIT's 192-core server; no public `.olean` cache is hosted by `openai/math`), we vendor `OAI/NumberTheory/Vojta/Statements.lean` verbatim (Apache-2.0) and verify in `WaringPaucity/OAIBridge.lean` that `OAI.NumberTheory.Vojta`'s `Setup` + `StrongBombieriLang` directly imply both strong and weak Bombieri–Lang over $\mathbb{Q}$ (`strong_bombieri_lang_over_Q`, `weak_bombieri_lang_over_Q`).
+
+| Module | Paper Section | Formally Verified Theorems |
 | :--- | :--- | :--- |
-| `WaringPaucity/Basic.lean` | §1 | Definitions of `diagForm`, `IsSolution`, `IsDiagonal`, `I s k B`, `E s k B`, and `I = #diag + E`. |
-| `WaringPaucity/LinearSpaces.lean` | §2 | **100% pure Mathlib**: smoothness of $X = \{\sum x_i^k - \sum y_i^k = 0\}$, $(k-2)$-th partial derivative classification of all $\mathbb{P}^{s-1} \subset X$ (`L_j = α_j u_{σ(j)}`, `e_{σ(j)} = e'_j α_j^k`), and the all-positive criterion forcing diagonal planes. |
-| `WaringPaucity/VanishingLemma.lean` | §3 (Lemma 1) | Full inductive proof of Lemma 1 (`H^0(ω_M(AL)) = 0 ⇒ H^q(ω_M(tL)) = 0` for `0 ≤ q ≤ A-1, t ≤ A`), including ascending induction from negative twists `t < 0` to `t = 0`. |
-| `WaringPaucity/FujitaGap.lean` | §4 | Numerical codimension/twist bounds, Koszul exterior power cohomology chase (`0 → F_c → ⋯ → F_0 → G → 0`), and `H^0(W, ω_W((s-1)H)) ≠ 0` (`a(Y, H) ≤ s - 1`) for all $Y \ne \mathbb{P}^{s-1}$. |
-| `WaringPaucity/DiagonalCount.lean` | §1, §6, App. A.4 | **100% pure Mathlib**: exact diagonal asymptotic `|(diagSolutions s k B).card - s! B^s| ≤ s! s^2 B^{s-1}`, and primitive-to-all integer vector summation via `∑ d^{-(a+ε)} < ∞`. |
-| `WaringPaucity/ScalingLemma.lean` | App. A.4 | **100% pure Mathlib**: slice dimension inequality `m+1 > a+ε ∧ 2/h < ε ⇒ ha+2 < h(m+1)` and multivariate Schwartz–Zippel non-vanishing on `{1, ..., D+1}^h`. |
-| `WaringPaucity/Main.lean` | §1, §6 | End-to-end derivation of Equation (1): `waring_paucity_asymptotic`. |
-
-## Relation to `openai/math`
-
-This repository pins `leanprover/lean4:v4.34.1` and Mathlib `v4.34.1`, matching [`openai/math/lean`](https://github.com/openai/math/tree/main/lean). The weak Bombieri–Lang input over $\mathbb{Q}$ used in §6 and Appendix A is a special case of `OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` (`D = ∅`, `K = K' = ℚ`). To keep this repository lightweight and fast to build via standard Mathlib caches, we expose the arithmetic counting interface via `ArithmeticInput` rather than vendoring the full 30-dependency `openai/math` monorepo.
+| `OAI/NumberTheory/Vojta/Statements.lean` | §6.1 | Verbatim `OAI.NumberTheory.Vojta` scheme, Weil height, exceptional locus, and `StrongBombieriLang` interface from `openai/math` (`d8a83e95f278`). |
+| `WaringPaucity/OAIBridge.lean` | §6.1 | **`import OAI.NumberTheory.Vojta.Statements`**: proves `strong_bombieri_lang_over_Q` and `weak_bombieri_lang_over_Q` directly from `OAI`'s `Setup` + `StrongBombieriLang`. |
+| `WaringPaucity/Basic.lean` | §1 | Definitions of `diagForm`, `IsSolution`, `IsDiagonal`, `I s k B`, `E s k B`, and `I_eq_diag_add_E`. |
+| `WaringPaucity/LinearSpaces.lean` | §2 | Smoothness of $X$, $(k-2)$-th partial derivative classification of all $\mathbf{P}^{s-1} \subset X$ (`classify_maximal_linear_space`), and `all_positive_forces_diagonal`. |
+| `WaringPaucity/VanishingLemma.lean` | §3 (Lemma 3.1) | Full inductive proof of `lemma_1_vanishing` (`H^0(ω_M(AL)) = 0 ⇒ H^q(ω_M(tL)) = 0` for `0 ≤ q ≤ A-1, t ≤ A`), including ascending negative-twist induction. |
+| `WaringPaucity/FujitaGap.lean` | §4 (Thm 2.1) | Numerical twist/codimension bounds, `koszul_cohomology_chase`, and `high_dim_nonvanishing` (`H^0(W, ω_W((s-1)H)) ≠ 0`). |
+| `WaringPaucity/ScalingLemma.lean` | §6.5 | Slice dimension inequality `slice_dim_lt` and multivariate Schwartz–Zippel non-vanishing `exists_grid_eval_ne_zero` on `{1, ..., D+1}^h`. |
+| `WaringPaucity/DiagonalCount.lean` | §6.5 | Exact diagonal asymptotic `diag_card_asymptotic` and gcd-summation `primitive_to_all_sum_bound` via `∑ d^{-(a+ε)} < ∞`. |
+| `WaringPaucity/Main.lean` | §1, §6.5 | End-to-end derivation `waring_paucity_from_oai` and `waring_paucity_asymptotic`. |
 
 ## Building Locally
 

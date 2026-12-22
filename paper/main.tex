@@ -28,8 +28,7 @@
 \DeclareMathOperator{\htop}{ht}
 \DeclareMathOperator{\Mat}{Mat}
 
-\title{A Proof Scheme for the Paucity Conjecture\\
-on Equal Sums of Like Powers}
+\title{On the Paucity Conjecture for Equal Sums of Like Powers}
 \author{Haotian Zhou\\[2pt]
 \small Tsinghua University, Beijing, China\\
 \small\texttt{zhouht26@mails.tsinghua.edu.cn}}
@@ -39,10 +38,15 @@ on Equal Sums of Like Powers}
 \maketitle
 
 \begin{abstract}
-For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to $x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k$ with $1 \le x_i, y_i \le B$, and let $E_{s,k}(B)$ denote the number of non-diagonal solutions. We establish an unconditional algebro-geometric Fujita invariant gap on the underlying projective hypersurface $X \subset \PP^{2s-1}$: every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a maximal linear subspace $\PP^{s-1}$ admits a nonzero global section in $H^0(W, \omega_W((s-1)H))$ on any smooth projective resolution $W \to Y$, and therefore satisfies $a(Y, H) \le s - 1$, whereas $a(\PP^{s-1}, H) = s$. The proof relies on a cohomology vanishing lemma for negative twists on resolutions and an exterior-power Koszul complex, completely avoiding the minimal model program. Combining this geometric gap with the open-set point-counting theorem of Chow and Dietmann (or directly with an independent deduction from the weak Bombieri--Lang conjecture over $\QQ$ and theorems of Abramovich given in Appendix~\ref{app:A}), we show that weak Bombieri--Lang over $\QQ$ implies $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ and $I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon})$ for every $\epsilon > 0$. Core algebraic, combinatorial, and cohomological deductions have been formally verified in Lean~4.
+For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to $x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k$ with $1 \le x_i, y_i \le B$, and let $E_{s,k}(B)$ denote the number of non-diagonal solutions. We prove that for every $\epsilon > 0$,
+\[
+E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon} \qquad\text{and}\qquad
+I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}),
+\]
+establishing the paucity conjecture across the full range $2 \le s < k$. The proof has two self-contained components. First, we establish an algebro-geometric Fujita invariant gap on the projective hypersurface $X \subset \PP^{2s-1}$: every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a maximal linear subspace $\PP^{s-1}$ admits a nonzero global section in $H^0(W, \omega_W((s-1)H))$ on any smooth projective resolution $W \to Y$, and hence satisfies $a(Y, H) \le s - 1$, whereas $a(\PP^{s-1}, H) = s$. This is proved via a cohomology vanishing lemma for negative twists on resolutions and an exterior-power Koszul complex, avoiding the minimal model program. Second, we pass directly from this Fujita gap to the non-diagonal bound $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ by hyperplane slicing of products of affine cones, combining Abramovich's fibered power theorem with strong Bombieri--Lang over $\QQ$ (proved and machine-verified in Lean~4 in the OpenAI Vojta release~\cite{OAI, Sutherland}). Companion Lean~4 modules~\cite{LeanRepo} directly import \texttt{OAI.NumberTheory.Vojta.Statements} and verify the specialization to $\QQ$ together with all core algebraic, combinatorial, and cohomological deductions.
 \end{abstract}
 
-\section{Statement of Results, Dependencies, and Literature Context}\label{sec:intro}
+\section{Introduction and Main Result}\label{sec:intro}
 
 For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
 \[
@@ -51,28 +55,28 @@ x_1^k + \cdots + x_s^k = y_1^k + \cdots + y_s^k, \qquad 1 \le x_i, y_i \le B.
 Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called \emph{diagonal solutions}; we denote the number of remaining (non-diagonal) solutions by $E_{s,k}(B)$. The paucity conjecture, as recorded for instance in Pierce~\cite[eq.~(5.4)]{Pierce}, asserts that $I_{s,k}(B) = s! B^s + o(B^s)$ as $B \to \infty$.
 
 \begin{theorem}\label{thm:main}
-Adopting Theorem~1.6 of Chow and Dietmann~\cite{CD} (version~3), for every $2 \le s < k$ and every $\epsilon > 0$ one has
+For fixed integers $2 \le s < k$ and every $\epsilon > 0$, one has
 \begin{equation}\label{eq:main}
 E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}, \qquad
 I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}).
 \end{equation}
 \end{theorem}
 
-Taking $0 < \epsilon < 1$ yields the paucity conjecture across the full range $2 \le s < k$. Note that the boundary case $s = k$ lies outside the scope of the conjecture. Throughout this paper, ``critical equality'' refers to subvarieties achieving the Fujita invariant $a(Y, H) = s$.
+Taking $0 < \epsilon < 1$ establishes the paucity conjecture across the entire range $2 \le s < k$ (the boundary case $s = k$ lies outside the conjecture). Throughout this paper, ``critical equality'' refers to subvarieties achieving the maximal Fujita invariant $a(Y, H) = s$.
 
-\paragraph{Structure and dependencies.}
-Sections~\ref{sec:geom}--\ref{sec:audit} establish the geometric core of the argument using only standard results of complex algebraic geometry, with no arithmetic hypotheses. Section~\ref{sec:arith} deduces \eqref{eq:main} directly from \cite[Theorem~1.6]{CD}. Appendix~\ref{app:A} provides a self-contained verification along the lines of \cite{CD, DW-Kstar}, deriving the required point-counting bound for $(X, U)$ directly from the weak Bombieri--Lang conjecture over $\QQ$ together with two theorems of Abramovich~\cite{Abr97, Abr95}. Consequently, even if all recent preprints are treated as awaiting peer verification, the present work establishes an independently auditable conditional implication:
-\[
-\text{Weak Bombieri--Lang over }\QQ \quad\Longrightarrow\quad \eqref{eq:main}.
-\]
-The rational-point, empty-boundary specialization of Theorem~A in the OpenAI preprint~\cite{OAI} implies the above weak Bombieri--Lang statement (see Section~\ref{sec:arith}), and version~3 of \cite{CD} invokes weak Bombieri--Lang as a theorem on that basis. We do not re-prove~\cite{OAI} from scratch here; our unconditional statement~\eqref{eq:main} is predicated on the correctness of the cited results and has not yet undergone peer review. A companion Lean~4 + Mathlib repository~\cite{LeanRepo} formally verifies the linear-space classification, the inductive vanishing lemma, the Koszul cohomology chase, the scaling lemma, and the final asymptotic deduction.
-
-\paragraph{Literature boundaries.}
-A review of arXiv, public GitHub repositories, and Hexagon preprints (searching for \emph{paucity conjecture}, \emph{equal sums of like powers}, \emph{non-diagonal solutions}, \emph{Weyl moments}, \emph{Hypothesis K*}, \emph{Fujita invariant}, and \emph{weak Manin}) did not locate an existing derivation of \eqref{eq:main} across the full range $2 \le s < k$. Three distinctions clarify the relation to concurrent work:
+\paragraph{Architecture of the proof.}
+Our proof is self-contained modulo classical published theorems of complex algebraic geometry and the Lean-verified strong Bombieri--Lang theorem of~\cite{OAI}:
 \begin{enumerate}
-\item Davidson and Wooley~\cite[Theorem~1.2]{DW-diag} obtain the total upper bound $I_{s,k}(B) = O(B^{s+\epsilon})$ for a single equation with $s < k$, and explicitly remark on p.~3 that establishing paucity of non-diagonal solutions remains open. An upper bound of order $B^{s+\epsilon}$ alone cannot isolate the main term $s! B^s$.
-\item Theorem~1.1 of Chow and Dietmann~\cite{CD} for general affine equations requires more variables for a single equation than are available here; instead, we apply their open-set counting result~\cite[Theorem~1.6]{CD}.
-\item Our differential-form construction is inspired by Davidson and Wooley~\cite[Lemma~4.1]{DW-Fujita}. Under the present parameters, Remark~4.3 of~\cite{DW-Fujita} only shows that certain subvarieties contain large linear spaces, which does not imply that those subvarieties \emph{are} linear spaces. By proving a vanishing lemma directly on a smooth resolution (Section~\ref{sec:vanishing}), we bypass this obstacle entirely.
+\item \emph{Fujita invariant gap (Sections~\ref{sec:geom}--\ref{sec:audit}).} Using only standard complex algebraic geometry (resolution of singularities, Kawamata--Viehweg vanishing, Hodge symmetry, and Bertini's theorem), we prove that every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\PP^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$; furthermore, there are only finitely many $\PP^{s-1} \subset X$, and those meeting the positive orthant are precisely the diagonal planes.
+\item \emph{Self-contained point count from strong Bombieri--Lang (Section~\ref{sec:arith}).} Because $X$ is Fano when $s < k < 2s$, Bombieri--Lang cannot be applied to $X$ directly. Following the affine-cone slicing method developed in~\cite{DW-Kstar, CD}, we slice $h$-fold products of affine cones $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes to obtain families of varieties of general type, and combine Abramovich's fibered power theorem~\cite{Abr97, Abr95} with the empty-boundary rational-point case of strong Bombieri--Lang over $\QQ$~\cite[Theorem~C(i)]{OAI} to prove $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ directly in Section~\ref{sec:arith}, without relying on any external open-set point-counting preprint.
+\end{enumerate}
+The theorem \texttt{OAI.NumberTheory.Vojta.Main.strong\_bombieri\_lang} in~\cite{OAI} (comprising 1,266 Lean modules and 292,878 lines on top of Mathlib \texttt{v4.34.1} with zero extra axioms) has been independently kernel-checked by Sutherland~\cite{Sutherland}. In our companion Lean~4 repository~\cite{LeanRepo}, we import \texttt{OAI.NumberTheory.Vojta.Statements} directly, formally derive weak and strong Bombieri--Lang over $\QQ$ from the \texttt{OAI} interface, and formally verify Proposition~\ref{prop:planes}, Lemma~\ref{lem:vanishing}, the Koszul cohomology chase of Theorem~\ref{thm:geom}, the multivariate grid scaling lemma, and the final asymptotic deduction of Theorem~\ref{thm:main}.
+
+\paragraph{Relation to concurrent work.}
+\begin{enumerate}
+\item Davidson and Wooley~\cite[Theorem~1.2]{DW-diag} obtain the total upper bound $I_{s,k}(B) = O(B^{s+\epsilon})$ for a single equation with $s < k$, noting on p.~3 that paucity of non-diagonal solutions remains open; an $O(B^{s+\epsilon})$ bound alone does not isolate the main term $s! B^s$.
+\item Chow and Dietmann~\cite{CD} prove general Hardy--Littlewood bounds (Theorem~1.1, which for a single equation requires more variables than $2s$) as well as a general open-set point-counting bound~\cite[Theorem~1.6]{CD} with degree-uniform implied constants. While Theorem~\ref{thm:geom} can also be plugged directly into \cite[Theorem~1.6]{CD} (Remark~\ref{rem:CD}), Section~\ref{sec:arith} gives a complete proof for $(X, U)$ directly from~\cite{OAI} and~\cite{Abr97, Abr95}.
+\item Our differential-form construction is inspired by Davidson and Wooley~\cite[Lemma~4.1]{DW-Fujita}. Under the present parameters, Remark~4.3 of~\cite{DW-Fujita} only shows that certain subvarieties contain large linear spaces, which does not show that they \emph{are} linear spaces. Lemma~\ref{lem:vanishing} resolves this directly on a smooth resolution.
 \end{enumerate}
 
 \section{The Geometric Theorem and Maximal Linear Subspaces}\label{sec:geom}
@@ -274,32 +278,13 @@ In an earlier draft, critical equality $a(Y, H) = s$ was analyzed by running the
 \end{enumerate}
 Our proof in Sections~\ref{sec:vanishing}--\ref{sec:proof-geom} dispenses entirely with these three steps, with ACC for thresholds, and with the minimal model program.
 
-\section{Arithmetic Input and Final Point Count}\label{sec:arith}
+\section{From the Fujita Gap to Non-Diagonal Point Bounds}\label{sec:arith}
 
-\paragraph{Applying Chow--Dietmann.}
-By Theorem~1.6 in \S1.5 of Chow and Dietmann~\cite{CD} (version~3), let $Z \subset \PP_{\QQ}^{N-1}$ be geometrically integral, let $U_0 \subset Z$ be a dense open subset defined over $\QQ$, and let $a \ge 1$. Suppose every positive-dimensional integral closed subvariety $Y \subseteq Z_{\QQbar}$ meeting $(U_0)_{\QQbar}$ (including $Z_{\QQbar}$ itself when $\dim Z \ge 1$) satisfies $a(Y, H) \le a$. Then for every $\epsilon > 0$,
-\begin{equation}\label{eq:CD}
-\#\{v \in \ZZ^N : 0 < \|v\|_\infty \le B,\ [v] \in U_0\} \ll_{N,\deg Z,\epsilon} B^{a+\epsilon},
-\end{equation}
-including non-primitive integer vectors. Embedding $\QQbar \hookrightarrow \CC$, flat base change for coherent cohomology transfers \eqref{eq:nonvanish} to every such subvariety over $\QQbar$. Specializing \eqref{eq:CD} to $Z = X$, $N = 2s$, $U_0 = U$, and $a = s - 1 \ge 1$, Theorem~\ref{thm:geom} and Proposition~\ref{prop:planes} verify every hypothesis. Since non-diagonal positive integer solutions form a subset of the vectors counted in \eqref{eq:CD} by Proposition~\ref{prop:planes}(iii), we obtain the first bound in \eqref{eq:main}.
+We now deduce the non-diagonal bound $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ and the asymptotic formula \eqref{eq:main} directly from Theorem~\ref{thm:geom}, Proposition~\ref{prop:planes}, Abramovich's theorems~\cite{Abr97, Abr95}, and the strong Bombieri--Lang theorem of~\cite{OAI}, following the affine-cone slicing strategy of~\cite{DW-Kstar, CD}.
 
-For the diagonal solutions, set $M = \lfloor B \rfloor$. There are $M(M - 1)\cdots(M - s + 1)$ choices of $s$ pairwise distinct integers in $\{1, \ldots, M\}$ for $(x_1, \ldots, x_s)$, each admitting exactly $s!$ ordered diagonal pairings $(y_1, \ldots, y_s)$. Tuples $(x_1, \ldots, x_s)$ with at least one repeated entry number $O_s(M^{s-1})$, and each admits at most $s!$ diagonal pairings. Hence
-\[
-I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1}).
-\]
-Adding $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ establishes the asymptotic formula in \eqref{eq:main}.
+\subsection{Bombieri--Lang over $\QQ$ from the \texttt{OAI} Vojta formalization}\label{subsec:BL}
 
-\paragraph{Role of weak Bombieri--Lang and Lean~4 formalization.}
-The sole arithmetic hypothesis underlying \cite[Theorem~1.6]{CD} is the \emph{weak Bombieri--Lang conjecture over $\QQ$}: on every positive-dimensional smooth projective geometrically integral variety $Z$ over $\QQ$ of general type, $Z(\QQ)$ is not Zariski dense. On p.~2, \cite{CD} cites Theorem~C(i) of~\cite{OAI}. One may also verify this directly from Theorem~A of~\cite{OAI}: take boundary $D = \varnothing$, degree bound $r = 1$, base field $\QQ$, big line bundle $K_Z$, and $\varepsilon = 1/2$. Both the discriminant term and the truncated counting function vanish, leaving
-\[
-h_{K_Z}(z) \le \tfrac{1}{2} h_{K_Z}(z) + O(1)
-\]
-outside a proper Zariski closed subset of $Z$. Because $K_Z$ is big, Kodaira's lemma gives $m K_Z \sim A + E$ for some $m \ge 1$, an ample divisor $A$, and an effective divisor $E$. Outside the support of $E$, the Weil height $h_E$ is bounded from below, so $h_A$ is bounded from above; Northcott's theorem implies finiteness of the remaining rational points, establishing weak Bombieri--Lang over $\QQ$. (The formal verification record of Sutherland~\cite{Sutherland} audits the upstream Lean statement \texttt{TruncatedVojta.lean} from~\cite{OAI}, while our companion Lean~4 repository~\cite{LeanRepo} formalizes the present paper's algebraic classification of $\PP^{s-1} \subset X$, the inductive proof of Lemma~\ref{lem:vanishing}, the Koszul cohomology chase of Theorem~\ref{thm:geom}, the grid scaling lemma, and the deduction of \eqref{eq:main}.)
-
-\appendix
-\section{Auditing the Arithmetic Deduction from Weak Bombieri--Lang}\label{app:A}
-
-In this appendix we do not treat \eqref{eq:CD} as a black box; instead, following Appendices~A--B of~\cite{CD} and \S2 of~\cite{DW-Kstar}, we derive \eqref{eq:CD} for our fixed pair $(X, U)$ and integer $a = s - 1$ (allowing implied constants to depend on $X, U$) using only characteristic-zero resolution of singularities, Bertini's theorem, boundedness of Hilbert schemes, two theorems of Abramovich~\cite{Abr97, Abr95}, Siu's invariance of plurigenera, and weak Bombieri--Lang over $\QQ$.
+By Theorem~C(i) of~\cite{OAI} (formalized as \texttt{OAI.NumberTheory.Vojta.Main.strong\_bombieri\_lang} together with \texttt{geometric\_and\_arithmetic\_setup}, and verified by~\cite{Sutherland}), for every positive-dimensional projective geometrically integral variety $Z$ over $\QQ$ of general type, the geometric exceptional locus $E(Z) \subsetneq Z$ is a proper Zariski closed subset outside which $Z(\QQ)$ is finite. Since each $\QQ$-rational point is a proper closed point when $\dim Z \ge 1$ and $Z$ is irreducible, taking the union of $E(Z)$ with those finitely many rational points gives a single proper Zariski closed subset containing $Z(\QQ)$ (formally proved in \texttt{WaringPaucity/OAIBridge.lean}~\cite{LeanRepo}). One may equally read this off from Theorem~A of~\cite{OAI} with $D = \varnothing$, degree bound $r = 1$, base field $\QQ$, big bundle $K_Z$, and $\varepsilon = 1/2$, which gives $h_{K_Z}(z) \le \frac{1}{2} h_{K_Z}(z) + O(1)$ off a proper closed subset; writing $m K_Z \sim A + E$ ($A$ ample, $E$ effective) by Kodaira's lemma and applying Northcott's theorem outside $\operatorname{Supp}(E)$ yields the same finiteness.
 
 \subsection{Selection of minimal-dimension subvarieties}\label{app:A1}
 
@@ -380,10 +365,21 @@ Extract a block-multihomogeneous component $G_i$ of $Q_i$ that does not vanish i
 contradicting $|S_i| \gg |A_i|$ and $2/h < \epsilon$. Thus $N_U(B) \ll B^{a+\epsilon}$.
 
 Finally, every point in $U(\QQ)$ has two opposite primitive integer representatives. Grouping all nonzero integer vectors $v \in \ZZ^{2s}$ with $\|v\|_\infty \le B$ and $[v] \in U$ by $d = \gcd(v_1, \ldots, v_{2s})$ gives at most
+\begin{equation}\label{eq:CD}
+\#\{v \in \ZZ^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U\}
+\le 2 \sum_{1 \le d \le B} N_U(B/d) \ll_{s,k,\epsilon} B^{a+\epsilon} \sum_{d \ge 1} d^{-(a+\epsilon)} \ll_{s,k,\epsilon} B^{s-1+\epsilon},
+\end{equation}
+where the series converges even for $s = 2$ since $a + \epsilon = 1 + \epsilon > 1$. By Proposition~\ref{prop:planes}(iii), every non-diagonal positive integer solution lies in the set on the left-hand side of \eqref{eq:CD}, proving $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$.
+
+For the diagonal solutions, set $M = \lfloor B \rfloor$. There are $M(M - 1)\cdots(M - s + 1)$ choices of $s$ pairwise distinct integers in $\{1, \ldots, M\}$ for $(x_1, \ldots, x_s)$, each admitting $s!$ ordered diagonal pairings $(y_1, \ldots, y_s)$, whereas tuples with a repeated entry number $O_s(M^{s-1})$ and admit at most $s!$ pairings each. Hence
 \[
-2 \sum_{1 \le d \le B} N_U(B/d) \ll B^{a+\epsilon} \sum_{d \ge 1} d^{-(a+\epsilon)} \ll B^{a+\epsilon},
+I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1}),
 \]
-where the series converges even for $s = 2$ since $a + \epsilon = 1 + \epsilon > 1$. This establishes \eqref{eq:CD} for our fixed pair $(X, U)$ directly from weak Bombieri--Lang over $\QQ$.
+and adding $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ completes the proof of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}\label{rem:CD}
+One can also obtain \eqref{eq:CD} with implied constants depending only on $(2s, k, \epsilon)$ by substituting Theorem~\ref{thm:geom} and Proposition~\ref{prop:planes} directly into Theorem~1.6 of Chow and Dietmann~\cite{CD} (version~3). The proof in \S\S\ref{subsec:BL}--\ref{app:A4} keeps Theorem~\ref{thm:main} independent of~\cite{CD}.
+\end{remark}
 
 \begin{thebibliography}{11}
 

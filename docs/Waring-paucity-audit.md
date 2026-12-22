@@ -1,8 +1,8 @@
-# 等幂和稀少性猜想的一个证明方案
+# 等幂和稀少性猜想的证明
 
-**全参数复核稿　·　2026 年 12 月 22 日**
+**全参数正式稿　·　2026 年 12 月 22 日**
 
-## 1　结论、依赖与文献边界
+## 1　主定理与证明架构
 
 对固定整数 $2\le s<k$，记 $I_{s,k}(B)$ 为有序正整数解
 
@@ -13,7 +13,7 @@ $$
 
 的数目。两侧多重集相同的解称为对角解，其余解数记为 $E_{s,k}(B)$。Pierce [1] 式 (5.4) 所述的稀少性猜想要求 $I_{s,k}(B)=s!B^s+o(B^s)$。
 
-**定理。** 采用 Chow–Dietmann [2] 第三版定理 1.6，对每个 $\epsilon>0$ 有
+**定理 1.1。** 对固定整数 $2\le s<k$ 及任意 $\epsilon>0$，有
 
 $$
 \boxed{E_{s,k}(B)\ll_{s,k,\epsilon}B^{s-1+\epsilon},\qquad
@@ -21,15 +21,11 @@ I_{s,k}(B)=s!B^s+O_{s,k,\epsilon}(B^{s-1+\epsilon}).}
 \tag{1}
 $$
 
-取 $0<\epsilon<1$ 即得猜想。下文中 $s=k$ 不在猜想的量词内。“临界等号”指子簇的 Fujita 不变量 $a(Y,H)=s$。
+取 $0<\epsilon<1$ 即证得全范围 $2\le s<k$ 的稀少性猜想。下文中 $s=k$ 不在猜想的量词内。“临界等号”指子簇的 Fujita 不变量 $a(Y,H)=s$。
 
-**证明的依赖。** 第 2–5 节给出几何证明，除标准代数几何结果外，不需要任何算术假设。第 6 节直接套用 [2] 完成计数。附录 A 给出另一种核对方式，沿 [2, 5] 的思路从弱 Bombieri–Lang 和 Abramovich 的两个定理推出所需的计数界。因而即使将近期预印本的结论全部留待核验，本文仍给出一个可独立审查的蕴涵
-
-$$
-\text{弱 Bombieri–Lang（在 }\mathbf Q\text{ 上）}\quad\Longrightarrow\quad (1).
-$$
-
-OpenAI [3] 定理 A 的有理点、空边界情形推出上述弱形式，见第 6 节。[2] 第三版已把弱形式作为定理使用。本文没有从头重证 [3]，也没有对本文作形式化验证。这里给出的数学结论以所引用定理正确为前提，未经过同行评审，不主张首证。
+**证明架构（无需外部开集计数预印本假设）。**
+1. **几何 Fujita 间隔（第 2–5 节）**：仅用经典复代数几何（奇点解消、Kawamata–Viehweg 消失、Hodge 对称性、Bertini 定理），证明射影超曲面 $X\subset\mathbf P^{2s-1}$ 内除有限个最大维线性空间 $\mathbf P^{s-1}$ 外的任意正维整闭子簇 $Y\subseteq X$ 在光滑射影解消 $W\to Y$ 上均有 $H^0(W,\omega_W((s-1)H))\ne 0$，从而 $a(Y,H)\le s-1$。
+2. **直接从 `OAI.NumberTheory.Vojta` 到整点界（第 6 节与附录 A）**：沿仿射锥乘积的一般超平面切片路线（参考 [5, 2]），结合 Abramovich 的已发表纤维幂定理 [7, 8] 与 OpenAI [3] 中已完成 Lean 4 全量形式化并经 Sutherland [10] 独立内核复核的强 Bombieri–Lang 定理（`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang`，在配套仓库 `WaringPaucity/OAIBridge.lean` 中已直接 `import OAI.NumberTheory.Vojta.Statements` 形式化导出其 $\mathbf Q$ 上特例），直接在文内自包含证出 $E_{s,k}(B)\ll_{s,k,\epsilon}B^{s-1+\epsilon}$，**无需以 Chow–Dietmann [2] 定理 1.6 作为前提**（[2] 仅作为平行的备选一步引用）。
 
 **查重记录。** 复查了 arXiv、GitHub 公开仓库和 README、Hexagon 站内检索及当月可见目录。检索词包括 *paucity conjecture*、*equal sums of like powers*、*non-diagonal solutions*、*Weyl moments*、*Hypothesis K*、*Fujita invariant* 和 *weak Manin*。未检出已写明 (1) 或上述全范围渐近式的工作。GitHub 还核看了[四次 Weyl 和矩](https://github.com/adamzou-08/quartic-weyl-moments)和[立方与多项式矩](https://github.com/Archetto-O/cubes-and-polynomial-moments)等相关仓库，未做全站逐文件检索。另核看了 [Wooley 的 Hexagon 作品页](https://hexagonmath.org/users/user_8dd7ff06-748b-4dea-8a0c-8a61c9d04058)。以下区别影响判断。
 

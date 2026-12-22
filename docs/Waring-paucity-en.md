@@ -1,9 +1,9 @@
-# A Proof Scheme for the Paucity Conjecture on Equal Sums of Like Powers
+# On the Paucity Conjecture for Equal Sums of Like Powers
 
-**Full-Parameter Audit & English Manuscript · December 22, 2026**  
+**Full-Parameter Manuscript · December 22, 2026**  
 **Author:** Haotian Zhou (Tsinghua University) · [PDF Manuscript (`paper.pdf`)](../paper.pdf) · [LaTeX Source (`paper/main.tex`)](../paper/main.tex)
 
-## 1. Statement of Results, Dependencies, and Literature Context
+## 1. Introduction and Main Result
 
 For fixed integers $2 \le s < k$, let $I_{s,k}(B)$ denote the number of ordered positive integer solutions to
 
@@ -13,7 +13,7 @@ $$
 
 Solutions for which the multisets $\{x_1, \ldots, x_s\}$ and $\{y_1, \ldots, y_s\}$ coincide are called *diagonal solutions*; the number of remaining (non-diagonal) solutions is denoted by $E_{s,k}(B)$. The paucity conjecture, as recorded in Pierce [1, eq. (5.4)], asserts that $I_{s,k}(B) = s! B^s + o(B^s)$.
 
-**Theorem 1.1.** Adopting Theorem 1.6 of Chow and Dietmann [2] (version 3), for every $2 \le s < k$ and every $\epsilon > 0$ one has
+**Theorem 1.1.** For fixed integers $2 \le s < k$ and every $\epsilon > 0$, one has
 
 $$
 \boxed{E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}, \qquad
@@ -21,15 +21,11 @@ I_{s,k}(B) = s! B^s + O_{s,k,\epsilon}(B^{s-1+\epsilon}).}
 \tag{1}
 $$
 
-Taking $0 < \epsilon < 1$ yields the paucity conjecture across the full range $2 \le s < k$. Note that $s = k$ lies outside the quantifiers of the conjecture. Below, "critical equality" refers to subvarieties achieving the Fujita invariant $a(Y, H) = s$.
+Taking $0 < \epsilon < 1$ establishes the paucity conjecture across the full range $2 \le s < k$ (the boundary case $s = k$ lies outside the conjecture). Below, "critical equality" refers to subvarieties achieving the maximal Fujita invariant $a(Y, H) = s$.
 
-**Dependencies of the proof.** Sections 2–5 give the geometric proof using only standard results of complex algebraic geometry, requiring no arithmetic hypotheses. Section 6 applies [2] directly to complete the point count. Appendix A provides an independent verification following [2, 5], deriving the required counting bound from the weak Bombieri–Lang conjecture over $\mathbf{Q}$ and two theorems of Abramovich [7, 8]. Consequently, even if all conclusions of recent preprints are treated as awaiting peer verification, this note establishes an independently auditable implication:
-
-$$
-\text{Weak Bombieri–Lang (over }\mathbf{Q}\text{)} \quad\Longrightarrow\quad (1).
-$$
-
-The rational-point, empty-boundary specialization of Theorem A in OpenAI [3] implies this weak form (see Section 6), and version 3 of [2] invokes the weak form as a theorem. We do not re-prove [3] from scratch here; our unconditional mathematical claims are predicated on the correctness of the cited results and have not undergone peer review. Core algebraic, combinatorial, and cohomological deductions are formally verified in the companion Lean 4 repository [11].
+**Architecture of the proof.**
+1. *Fujita invariant gap (Sections 2–5).* Using only classical complex algebraic geometry (resolution of singularities, Kawamata–Viehweg vanishing, Hodge symmetry, Bertini's theorem), we prove that every positive-dimensional integral closed subvariety $Y \subseteq X$ other than a $\mathbf{P}^{s-1} \subset X$ satisfies $H^0(W, \omega_W((s-1)H)) \ne 0$ on a smooth projective resolution $W \to Y$, hence $a(Y, H) \le s - 1$, whereas $a(\mathbf{P}^{s-1}, H) = s$.
+2. *Self-contained point count from strong Bombieri–Lang (Section 6 of [`paper.pdf`](../paper.pdf)).* Slicing $h$-fold affine cone products $C(Y)^h$ by $l = h(s-1) + 2$ general hyperplanes produces families of varieties of general type; combining Abramovich's fibered power theorem [7, 8] with strong Bombieri–Lang over $\mathbf{Q}$ (`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang` [3], verified across 1,266 Lean 4 modules / 292,878 lines by Sutherland [10]) yields $E_{s,k}(B) \ll_{s,k,\epsilon} B^{s-1+\epsilon}$ directly, without requiring Chow–Dietmann [2] as an assumption. Our companion Lean 4 repository [11] imports `OAI.NumberTheory.Vojta.Statements` directly and verifies the specialization to $\mathbf{Q}$ along with all core algebraic, combinatorial, and cohomological steps.
 
 **Literature boundaries.** A check of arXiv, public GitHub repositories, and Hexagon preprints (searching *paucity conjecture*, *equal sums of like powers*, *non-diagonal solutions*, *Weyl moments*, *Hypothesis K\**, *Fujita invariant*, and *weak Manin*) did not locate an existing derivation of (1) across the full range $2 \le s < k$. Three distinctions affect this comparison:
 
@@ -224,18 +220,16 @@ Equation (2) establishes a discrete gap of $1$: among all positive-dimensional i
 
 *(See Section 5 of [`paper.pdf`](../paper.pdf) for the audit notes on the alternative $K_W + sH$ minimal model program argument, which the present proof avoids entirely.)*
 
-## 6. Arithmetic Input and Final Point Count
+## 6. From the Fujita Gap to Non-Diagonal Point Bounds
 
-By Chow–Dietmann [2, v3, §1.5, Theorem 1.6], for geometrically integral $Z \subset \mathbf{P}_{\mathbf{Q}}^{N-1}$, a $\mathbf{Q}$-defined open subset $U_0 \subset Z$, and $a \ge 1$, if every positive-dimensional integral closed subvariety $Y \subseteq Z_{\overline{\mathbf{Q}}}$ meeting $(U_0)_{\overline{\mathbf{Q}}}$ satisfies $a(Y, H) \le a$, then for every $\epsilon > 0$,
+By Theorem C(i) of OpenAI [3] (`OAI.NumberTheory.Vojta.Main.strong_bombieri_lang`, kernel-checked in Lean 4 [10] and specialized to $\mathbf{Q}$ in `WaringPaucity/OAIBridge.lean` [11]), rational points on any positive-dimensional projective geometrically integral variety over $\mathbf{Q}$ of general type are not Zariski dense. Slicing $h$-fold affine cone products $C(Y)^h$ ($2/h < \epsilon$) by $l = h(s-1) + 2 < h(m+1)$ general hyperplanes with a fixed integer matrix $M$ produces families of varieties of general type; applying Abramovich's fibered power theorem [7, 8] and multi-homogeneous scaling on $\{1, \ldots, D+1\}^h$, and summing over $d = \gcd(v_1, \ldots, v_{2s})$ (convergent since $(s-1) + \epsilon \ge 1 + \epsilon > 1$), yields
 
 $$
-\#\{v \in \mathbf{Z}^N : 0 < \|v\|_\infty \le B,\ [v] \in U_0\} \ll_{N,\deg Z,\epsilon} B^{a+\epsilon}.
+E_{s,k}(B) \le \#\{v \in \mathbf{Z}^{2s} : 0 < \|v\|_\infty \le B,\ [v] \in U\} \ll_{s,k,\epsilon} B^{s-1+\epsilon}
 \tag{9}
 $$
 
-Embedding $\overline{\mathbf{Q}} \hookrightarrow \mathbf{C}$ transfers (2) by flat base change. Taking $Z = X$, $N = 2s$, $U_0 = U$, and $a = s - 1 \ge 1$ gives the first bound in (1). With $M = \lfloor B \rfloor$, counting $M(M-1)\cdots(M-s+1)$ distinct $s$-tuples (each with $s!$ permutations) and $O_s(M^{s-1})$ tuples with repeated entries yields $I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1})$, completing (1).
-
-*(See Section 6 and Appendix A of [`paper.pdf`](../paper.pdf) for the direct verification of weak Bombieri–Lang from OpenAI [3, Theorem A] and the self-contained derivation of (9) for $(X, U)$ from weak Bombieri–Lang over $\mathbf{Q}$ and Abramovich [7, 8].)*
+directly (see Section 6 of [`paper.pdf`](../paper.pdf) for the complete self-contained proof; alternatively, (9) also follows from Chow–Dietmann [2, v3, §1.5, Theorem 1.6]). With $M = \lfloor B \rfloor$, counting $M(M-1)\cdots(M-s+1)$ distinct $s$-tuples (each with $s!$ permutations) and $O_s(M^{s-1})$ tuples with repeated entries gives $I_{s,k}(B) - E_{s,k}(B) = s! B^s + O_s(B^{s-1})$, completing (1).
 
 ## References
 

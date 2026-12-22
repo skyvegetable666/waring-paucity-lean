@@ -1,6 +1,6 @@
-import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.Tactic
 
 /-!
 # Waring Paucity Conjecture — Basic Definitions
@@ -42,7 +42,7 @@ theorem isSolution_of_isDiagonal {s k : ℕ} {x y : Fin s → ℕ} (h : IsDiagon
   exact (Equiv.sum_comp σ (fun i => (x i) ^ k)).symm
 
 /-- The finite box `{1, ..., B}^s` represented via `Fin s → Fin B` (shifted by `+ 1`). -/
-def boxTuple (B : ℕ) (x : Fin s → Fin B) : Fin s → ℕ :=
+def boxTuple {s : ℕ} (B : ℕ) (x : Fin s → Fin B) : Fin s → ℕ :=
   fun i => (x i).val + 1
 
 /-- All ordered positive integer solutions in `[1, B]^{2s}`. -/
@@ -67,7 +67,7 @@ def E (s k B : ℕ) : ℕ := (nonDiagSolutions s k B).card
 theorem I_eq_diag_add_E (s k B : ℕ) :
     I s k B = (diagSolutions s k B).card + E s k B := by
   unfold I E diagSolutions nonDiagSolutions
-  exact (Finset.filter_card_add_filter_neg_card_eq_card (s := allSolutions s k B)
+  exact (Finset.card_filter_add_card_filter_not (s := allSolutions s k B)
     (p := fun p => IsDiagonal s (boxTuple B p.1) (boxTuple B p.2))).symm
 
 end WaringPaucity

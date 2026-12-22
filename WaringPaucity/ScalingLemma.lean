@@ -1,6 +1,6 @@
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Data.Polynomial.Roots
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
 
 /-!

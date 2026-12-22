@@ -18,12 +18,12 @@ namespace WaringPaucity
 
 /-! ### Numerical bounds for Section 4.2 -/
 
-theorem high_dim_codim_bound {s r : ℕ} (hs : 2 ≤ s) (hr_lo : s ≤ r) (hr_hi : r ≤ 2 * s - 2) :
+theorem high_dim_codim_bound {s r : ℕ} (hs : 2 ≤ s) (hr_lo : s ≤ r) (_hr_hi : r ≤ 2 * s - 2) :
     2 * s - 2 - r ≤ (s - 1) - 1 := by
   omega
 
 theorem high_dim_twist_bound {s k r j : ℕ} (hs : 2 ≤ s) (hsk : s < k)
-    (hr_lo : s ≤ r) (hr_hi : r ≤ 2 * s - 2) :
+    (_hr_lo : s ≤ r) (_hr_hi : r ≤ 2 * s - 2) :
     (2 * (s : ℤ) - k) - (2 * s - 2 - r : ℕ) - (j : ℤ) * (k - 1) ≤ (s - 1 : ℕ) := by
   have hk1 : (0 : ℤ) ≤ (k : ℤ) - 1 := by omega
   have hj : (0 : ℤ) ≤ (j : ℤ) * ((k : ℤ) - 1) := mul_nonneg (Int.natCast_nonneg j) hk1
@@ -86,7 +86,9 @@ theorem high_dim_nonvanishing (G : ResolutionGeometry) {s k : ℕ}
   intro hvan
   set c := 2 * s - 2 - G.dim W
   have hA1 : 1 ≤ s - 1 := by omega
-  have hAr : s - 1 ≤ G.dim W := by omega
+  have hAr : s - 1 ≤ G.dim W := by
+    have := D.dim_ge
+    omega
   have h_lem1 := lemma_1_vanishing G (s - 1) hA1 W hAr hvan
   have hc_le : c ≤ (s - 1) - 1 := high_dim_codim_bound hs D.dim_ge D.dim_le
   have hK0 : D.VanishesK 0 := by
@@ -106,9 +108,9 @@ theorem low_dim_curve_rr_pos {g degY : ℕ} (hdeg : 2 ≤ degY) :
     0 < (g : ℤ) - 1 + (degY : ℤ) := by
   omega
 
-/-- For a linear subspace `Y ≃ ℙ^r` with `r ≤ s - 2`, `K_Y + (s - 1) H = (s - 2 - r) H`
+/-- For a linear subspace `Y ≃ ℙ^r` with `r ≤ s - 2` (`s ≥ 2`), `K_Y + (s - 1) H = (s - 2 - r) H`
 has nonnegative twist. -/
-theorem low_dim_linear_twist_nonneg {s r : ℕ} (hr : r ≤ s - 2) :
+theorem low_dim_linear_twist_nonneg {s r : ℕ} (hs : 2 ≤ s) (hr : r ≤ s - 2) :
     0 ≤ (s - 1 : ℤ) - (r + 1 : ℤ) := by
   omega
 

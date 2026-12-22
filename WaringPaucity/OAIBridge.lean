@@ -1,6 +1,6 @@
 import OAI.NumberTheory.Vojta.Statements
-import WaringPaucity.DiagonalCount
-import WaringPaucity.ScalingLemma
+import Mathlib.FieldTheory.IntermediateField.Basic
+import Mathlib.Tactic
 
 /-!
 # Direct Bridge from `OAI.NumberTheory.Vojta` to Weak Bombieri–Lang and Cone-Slice Counting
@@ -70,9 +70,9 @@ for any integral, geometrically integral projective `ℚ`-variety `(X, π)` of g
 theorem strong_bombieri_lang_over_Q (oai : OAIVojtaVerified)
     (X : Scheme.{0}) (π : X ⟶ sp ℚ) [IsIntegral X] [GeometricallyIntegral π]
     (hproj : Projective π) (hpair : Pair π ∅) :
-    IsClosed (E π ∅) ∧
-    E π ∅ ≠ Set.univ ∧
-    Set.Finite {x : sp ℚ ⟶ X | x ≫ π = 𝟙 (sp ℚ) ∧ Set.range x ⊆ (E π ∅)ᶜ} := by
+    IsClosed (OAI.NumberTheory.Vojta.E π ∅) ∧
+    OAI.NumberTheory.Vojta.E π ∅ ≠ Set.univ ∧
+    Set.Finite {x : sp ℚ ⟶ X | x ≫ π = 𝟙 (sp ℚ) ∧ Set.range x ⊆ (OAI.NumberTheory.Vojta.E π ∅)ᶜ} := by
   have hne : (∅ : Set X) ≠ Set.univ := by
     intro h
     obtain ⟨x⟩ := (inferInstance : Nonempty X)
@@ -97,34 +97,34 @@ theorem weak_bombieri_lang_over_Q (oai : OAIVojtaVerified)
       ∀ x : sp ℚ ⟶ X, x ≫ π = 𝟙 (sp ℚ) → Set.range x ⊆ Z := by
   obtain ⟨hE_closed, hE_ne, hfin⟩ := strong_bombieri_lang_over_Q oai X π hproj hpair
   let F_pts : Set (sp ℚ ⟶ X) :=
-    {x : sp ℚ ⟶ X | x ≫ π = 𝟙 (sp ℚ) ∧ Set.range x ⊆ (E π ∅)ᶜ}
-  have hZ_props : IsClosed (E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ∧
-      (E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ≠ Set.univ := by
+    {x : sp ℚ ⟶ X | x ≫ π = 𝟙 (sp ℚ) ∧ Set.range x ⊆ (OAI.NumberTheory.Vojta.E π ∅)ᶜ}
+  have hZ_props : IsClosed (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ∧
+      (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x) ≠ Set.univ := by
     refine Set.Finite.induction_on_subset
       (motive := fun t _ =>
-        IsClosed (E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∧
-        (E π ∅ ∪ ⋃ x ∈ t, Set.range x) ≠ Set.univ)
+        IsClosed (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∧
+        (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ≠ Set.univ)
       F_pts hfin ?_ ?_
     · simp only [Set.mem_empty_iff_false, Set.iUnion_of_empty, Set.iUnion_empty, Set.union_empty]
       exact ⟨hE_closed, hE_ne⟩
     · intro a t ha _ _ ih
-      have heq : (E π ∅ ∪ ⋃ x ∈ insert a t, Set.range x) =
-          (E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∪ Set.range a := by
+      have heq : (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ insert a t, Set.range x) =
+          (OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ t, Set.range x) ∪ Set.range a := by
         ext z
         simp [or_left_comm, or_assoc]
       rw [heq]
       have ha_props := hpts a ha.1
       exact ⟨ih.1.union ha_props.1,
         union_ne_univ_of_irreducible ih.1 ha_props.1 ih.2 ha_props.2⟩
-  refine ⟨E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x, hZ_props.1, hZ_props.2, ?_⟩
+  refine ⟨OAI.NumberTheory.Vojta.E π ∅ ∪ ⋃ x ∈ F_pts, Set.range x, hZ_props.1, hZ_props.2, ?_⟩
   intro x hx
   let p₀ : sp ℚ := IsLocalRing.closedPoint ℚ
-  by_cases hmem : x p₀ ∈ E π ∅
+  by_cases hmem : x p₀ ∈ OAI.NumberTheory.Vojta.E π ∅
   · rintro _ ⟨p, rfl⟩
     have hp : p = p₀ := @Subsingleton.elim (PrimeSpectrum ℚ) inferInstance p p₀
     rw [hp]
     exact Or.inl hmem
-  · have hgood : Set.range x ⊆ (E π ∅)ᶜ := by
+  · have hgood : Set.range x ⊆ (OAI.NumberTheory.Vojta.E π ∅)ᶜ := by
       rintro _ ⟨p, rfl⟩
       have hp : p = p₀ := @Subsingleton.elim (PrimeSpectrum ℚ) inferInstance p p₀
       rw [hp]

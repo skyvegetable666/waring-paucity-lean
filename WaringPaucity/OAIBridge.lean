@@ -114,7 +114,8 @@ theorem weak_bombieri_lang_over_Q (oai : OAIVojtaVerified)
       have heq : U_pts (insert a t) = U_pts t ∪ Set.range a := by
         dsimp only [U_pts]
         ext z
-        simp [or_left_comm, or_assoc]
+        simp only [Set.mem_union, Set.mem_iUnion, Set.mem_insert_iff, Set.mem_range]
+        tauto
       rw [heq]
       have ha_props := hpts a ha.1
       exact ⟨ih.1.union ha_props.1,
